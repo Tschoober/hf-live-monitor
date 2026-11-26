@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HF-Live</title>
+<meta name="theme-color" content="#0e1a23">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230e1a23'/%3E%3Cpath d='M8 34h14l6-16 8 28 6-12h14' fill='none' stroke='%23ee5a4e' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sachlich und ruhig wie ein Trainerwerkzeug, Zahlen zuerst
+   IDEA: Anzeigetafel in der Halle: große Ziffern auf Feldern in Zonenfarbe
+   PICTURE: das Live-Raster der Sportlerkacheln selbst, direkt unter der Steuerzeile
+   COLOUR and TYPE: Weiß oder Nachtblau als Grund, die fünf Zonenfarben als einzige Farben; Barlow Condensed für Ziffern, Barlow für Text
+   LAYOUT: Kopfleiste mit vier Reitern, Steuerzeile, darunter das Raster; unter 600px zwei Spalten, unter 360px eine */
+:root{color-scheme:light;--bg:#fff;--ink:#0e1a23;--soft:#f1f4f6;--line:#d3dbe1;--mut:#566773;--off:#d9dfe3;--hot:#d23a30}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1a23;--ink:#e8eef2;--soft:#172632;--line:#2a3b48;--mut:#9db0bd;--off:#2a3742}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1a23;--ink:#e8eef2;--soft:#172632;--line:#2a3b48;--mut:#9db0bd;--off:#2a3742}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip}
+.num,h2,h3,.brand,.tabs button,#clock{font-family:"Barlow Condensed",Bahnschrift,"Roboto Condensed","Arial Narrow",sans-serif}
+h2{font-size:30px;line-height:1.1;margin:16px 0 10px}
+h3{font-size:21px;line-height:1.15;margin:0 0 8px}
+p{margin:6px 0}
+.mut{color:var(--mut)}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:6px max(3vw,12px);background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{font-size:26px;font-weight:700;display:flex;align-items:center;gap:8px}
+.brand svg{width:28px;height:28px}
+.tabs{display:flex;flex-wrap:wrap;gap:2px}
+.tabs button{border:0;background:none;padding:6px 12px;font-size:19px;color:var(--mut)}
+.tabs button[aria-selected=true]{color:var(--ink);background:var(--soft)}
+.hr{margin-left:auto;display:flex;gap:6px;align-items:center}
+.chip.inst{background:var(--ink);color:var(--bg)}
+.view{padding:12px max(3vw,12px) 48px;max-width:1400px;margin:0 auto}
+button,select,input:not([type=radio]){font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-height:44px}
+input:not([type=radio]){width:100%}
+input[type=radio]{width:20px;height:20px;accent-color:var(--ink);margin:0 6px 0 0;vertical-align:-4px}
+button{cursor:pointer;font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hot{background:var(--hot);border-color:var(--hot);color:#fff}
+.mini{min-height:32px;padding:3px 9px;font-size:14px;background:rgba(255,255,255,.55);border-color:rgba(0,0,0,.15);color:#0e1a23}
+:focus-visible{outline:3px solid #2f7fd8;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.end{justify-content:flex-end;margin-top:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl #title{flex:1 1 200px;width:auto}
+#clock{font-size:24px;font-weight:700;color:var(--hot)}
+#fsx{display:none}
+.sl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:10px;padding:6px 6px 6px 12px;background:var(--soft);border-radius:6px;font-size:15px}
+.chip{border:0;border-radius:99px;min-height:34px;padding:3px 12px;font-size:14px;background:var(--hot);color:#fff}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px;margin-top:12px}
+.tile{--c:var(--off);background:var(--c);color:#0e1a23;border-radius:8px;padding:12px 14px 0;display:flex;flex-direction:column;min-height:196px;overflow:hidden;transition:background-color .6s}
+.tile.lost{color:var(--ink)}
+.tile.lost .bpm{opacity:.45}
+.tile h3{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:22px;margin:0}
+.tile .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bpm{font-size:clamp(60px,9vw,92px);font-weight:700;line-height:1;margin-top:6px;font-variant-numeric:tabular-nums}
+.zl{font-size:17px;font-weight:600}
+.inf{font-size:14px;min-height:21px;margin:2px 0 10px}
+.tiz{display:flex;height:12px;margin:auto -14px 0;background:rgba(0,0,0,.18)}
+.tiz i,.zbar i{flex:0 1 0;display:block}
+#pool h3{margin-top:16px}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.pc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border:2px dashed var(--line);border-radius:8px}
+.pc .num{font-size:21px;min-width:5ch}
+.pc select{max-width:220px}
+.empty{color:var(--mut);padding:16px 0}
+.empty.big{padding:20px 22px;border:2px dashed var(--line);border-radius:10px;margin-top:14px;color:var(--ink);max-width:760px}
+.empty ol{padding-left:22px;margin:8px 0}
+.fs header,.fs .ctl2,.fs #pool,.fs .sl,.fs #warn{display:none!important}
+.fs #fsx{display:inline-flex;align-items:center}
+.fs #grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.fs .bpm{font-size:clamp(80px,12vw,170px)}
+.fs .tile{min-height:250px}
+.fs .tile h3{font-size:28px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0;max-width:860px}
+.arow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);max-width:960px}
+.chipr{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;border:1px solid var(--line);border-radius:99px;margin:0 6px 6px 0}
+.chipr .mini,.sl .mini{background:var(--soft);color:var(--ink);border-color:var(--line)}
+.srow{display:grid;gap:2px;width:100%;max-width:960px;text-align:left;padding:12px 14px;margin:0 0 8px;font-weight:400;border-radius:8px}
+.srow:hover{background:var(--soft)}
+.sd{font-size:19px;font-weight:700}
+.zbar{display:flex;height:10px;border-radius:3px;overflow:hidden;background:var(--soft);margin-top:6px}
+.zleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin:6px 0}
+.zleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.wk{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px;margin:4px 0}
+.wb{height:12px;background:var(--soft);border-radius:3px;overflow:hidden}
+.wb i{display:block;height:100%;background:var(--ink)}
+dialog{border:0;border-radius:12px;padding:18px 20px;width:min(680px,calc(100% - 20px));max-height:90vh;overflow:auto;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(5,12,18,.55)}
+dialog h2{margin-top:0}
+.pp{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.kpis{display:flex;flex-wrap:wrap;gap:6px 24px;margin:4px 0 8px}
+.kpis div{display:grid}
+.kpis b{font-size:30px;line-height:1.05}
+.kpis span{font-size:13px;color:var(--mut)}
+.cv svg{display:block;width:100%;height:130px;color:var(--ink);background:var(--soft);border-radius:6px}
+.cvl{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+.tbl th,.tbl td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}
+.tbl .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.frm{display:grid;gap:12px}
+.frm label,.zin label{display:grid;gap:4px;font-size:15px;font-weight:600}
+fieldset{border:1px solid var(--line);border-radius:8px;padding:10px 12px 12px;margin:0 0 12px}
+legend{font-weight:700;padding:0 4px}
+.zin{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.zin label>span>span{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.zs .row label{display:flex;align-items:center;gap:6px;font-weight:600}
+.zs .row input{width:6em}
+.zrow{display:grid;grid-template-columns:12px minmax(0,1fr) 4.4em 4.6em 40px;gap:6px;align-items:center;margin:0 0 6px}
+.zfl{grid-column:span 2}
+.zrow input{padding:8px 10px}
+.sw{width:12px;height:30px;border-radius:3px}
+.zf{font-size:14px;color:var(--mut);white-space:nowrap;text-align:right;overflow:hidden}
+.zx{min-height:40px;width:40px;padding:0;background:var(--soft);color:var(--ink);border-color:var(--line)}
+.rad{border:0;padding:0;margin:10px 0}
+.rad label{display:flex;align-items:center;min-height:36px}
+.warnbar{background:var(--hot);color:#fff;padding:6px max(3vw,12px);font-size:15px}
+.warnt{color:var(--hot);font-weight:600}
+.okt{font-weight:600}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:max-content;max-width:min(560px,92vw);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:30;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+@media (max-width:600px){
+  header{gap:2px 10px}
+  .tabs{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .tabs button{font-size:17px;padding:6px 9px;white-space:nowrap;flex:none}
+  dialog h2{font-size:25px}
+  .lg{display:none}
+  .brand{font-size:22px}
+  #grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .tile{min-height:170px;padding:10px 10px 0}
+  .tiz{margin:auto -10px 0}
+  .bpm{font-size:clamp(46px,14vw,64px)}
+  .tile h3{font-size:18px}
+  .zin{grid-template-columns:repeat(2,minmax(0,1fr))}
+  dialog{padding:14px 12px}
+  fieldset{padding:8px 8px 10px}
+  .zrow{grid-template-columns:10px minmax(0,1fr) 4em 4.2em 36px;gap:5px}
+  .zrow input{padding:8px 6px}
+  .zx{width:36px}
+  .zf{font-size:13px}
+}
+@media (max-width:360px){#grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.tile{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="currentColor"/><path d="M8 34h14l6-16 8 28 6-12h14" fill="none" stroke="#ee5a4e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>HF-Live</div>
+  <nav class="tabs" aria-label="Bereiche">
+    <button data-tab="live" aria-selected="true">Live</button>
+    <button data-tab="ath" aria-selected="false">Athleten<span class="lg"> &amp; Zonen</span></button>
+    <button data-tab="hist" aria-selected="false">Verlauf</button>
+    <button data-tab="data" aria-selected="false">Daten<span class="lg"> &amp; OneDrive</span></button>
+  </nav>
+  <div class="hr"><button id="inst" class="chip inst" hidden>App installieren</button><button id="dirty" class="chip" data-tab="data" hidden>Nicht exportiert</button></div>
+</header>
+<div id="warn" class="warnbar" hidden></div>
+
+<section id="v-live" class="view">
+  <div class="ctl">
+    <select id="sport" aria-label="Sportart"></select>
+    <input id="title" placeholder="Titel der Einheit (optional)" aria-label="Titel der Einheit" autocomplete="off">
+    <button id="go" class="pri">Einheit starten</button>
+    <button id="lapI" disabled>Intervall</button>
+    <button id="lapP" disabled>Pause</button>
+    <span id="clock"></span>
+    <button id="fsx">Vollbild beenden</button>
+  </div>
+  <div class="row ctl2" style="margin-top:8px">
+    <button id="pair">Sensor koppeln</button>
+    <button id="known" hidden>Bekannte Sensoren verbinden</button>
+    <button id="test">Testsensor</button>
+    <button id="full">Vollbild</button>
+  </div>
+  <div id="sl" class="sl" hidden><span id="slt"></span><button id="syncL" class="mini">Jetzt abgleichen</button></div>
+  <div id="pool"></div>
+  <div id="empty" class="empty big">
+    <h2>Noch kein Sensor verbunden</h2>
+    <ol>
+      <li>Brustgurt anlegen und die Elektroden anfeuchten, Armsensor einschalten.</li>
+      <li>„Sensor koppeln“ tippen und den Sensor in der Liste wählen. Für jeden weiteren Sensor wiederholen.</li>
+      <li>Den neuen Sensor einem Athleten zuordnen. Die Zuordnung bleibt gespeichert.</li>
+    </ol>
+    <p class="mut">Ohne Gurt ausprobieren: „Testsensor“ fügt einen simulierten Sensor hinzu. Pro Gerät sind je nach Bluetooth-Chip etwa 5–7 Sensoren gleichzeitig realistisch.</p>
+  </div>
+  <div id="grid"></div>
+</section>
+
+<section id="v-ath" class="view" hidden>
+  <div class="row" style="justify-content:space-between;max-width:960px"><h2>Athleten</h2><button id="addA" class="pri">Athlet hinzufügen</button></div>
+  <div id="alist"></div>
+  <h2>Standard-Zonenmodell</h2>
+  <div id="tplc" class="card"></div>
+  <h2>Sportarten</h2>
+  <p class="mut">Für jede Sportart hinterlegst du pro Athlet eigene Trainingsbereiche.</p>
+  <div id="slist"></div>
+  <form id="fsp" class="row" style="margin-top:8px;max-width:620px"><input id="sname" placeholder="Neue Sportart, z. B. Rudern" aria-label="Neue Sportart" style="flex:1 1 220px;width:auto" autocomplete="off"><button>Sportart hinzufügen</button></form>
+</section>
+
+<section id="v-hist" class="view" hidden>
+  <h2>Verlauf</h2>
+  <div class="row">
+    <select id="hA" aria-label="Athlet"></select>
+    <select id="hS" aria-label="Sportart"></select>
+    <select id="hT" aria-label="Zeitraum"><option value="">Gesamter Zeitraum</option><option value="30">Letzte 30 Tage</option><option value="90">Letzte 90 Tage</option><option value="365">Letztes Jahr</option></select>
+  </div>
+  <p class="mut">Wähle einen Athleten, um seine Kennzahlen und die Belastung pro Woche zu sehen.</p>
+  <div id="hlist"></div>
+</section>
+
+<section id="v-data" class="view" hidden>
+  <h2>Daten &amp; OneDrive</h2>
+  <div id="dstat" class="card"></div>
+  <section class="card"><h3>Als App nutzen</h3><p id="appst"></p><button id="inst2" class="pri" hidden>Jetzt als App installieren</button><p class="mut">Version <span id="ver"></span></p></section>
+  <section id="fsa" class="card">
+    <h3>Direkt mit der OneDrive-Datei abgleichen (PC)</h3>
+    <p>Wähle einmal die Datenbankdatei in deinem OneDrive-Ordner. Danach lädt „Jetzt abgleichen“ die neueste Version, führt sie mit diesem Gerät zusammen und speichert das Ergebnis zurück. OneDrive verteilt die Datei dann auf deine anderen Geräte. Nach jeder Einheit wird automatisch abgeglichen.</p>
+    <div class="row"><button id="lnkOpen">Vorhandene Datei wählen</button><button id="lnkNew">Neue Datei anlegen</button><button id="syncB" class="pri">Jetzt abgleichen</button></div>
+    <p id="lnkName" class="mut"></p>
+  </section>
+  <section class="card">
+    <h3>Exportieren und importieren (alle Geräte, auch Android)</h3>
+    <div class="row"><button id="exp" class="pri">Datenbank exportieren</button><button id="shr" hidden>An OneDrive teilen</button><button id="impB">Datei importieren</button></div>
+    <input type="file" id="imp" accept=".json,application/json" hidden>
+    <fieldset class="rad"><legend>Beim Import</legend>
+      <label><input type="radio" name="im" value="merge" checked>zusammenführen (empfohlen, es geht nichts verloren)</label>
+      <label><input type="radio" name="im" value="replace">alles auf diesem Gerät ersetzen</label>
+    </fieldset>
+  </section>
+  <section class="card">
+    <h3>So bleibt die Datei in OneDrive aktuell</h3>
+    <p><b>Am PC</b> (Chrome oder Edge, OneDrive-Ordner eingerichtet): Am ersten Gerät „Neue Datei anlegen“ im OneDrive-Ordner, an weiteren PCs „Vorhandene Datei wählen“. Danach genügt „Jetzt abgleichen“.</p>
+    <p><b>Am Android-Gerät</b>: Vor dem Training „Datei importieren“ und im Auswahlfenster OneDrive öffnen (die OneDrive-App muss installiert sein). Nach dem Training „Datenbank exportieren“ oder „An OneDrive teilen“ und die alte Datei in OneDrive ersetzen.</p>
+    <p><b>Grundregel</b>: erst laden, dann trainieren, dann speichern. „Zusammenführen“ verliert keine Einheiten, auch wenn zwei Geräte parallel genutzt wurden. Athleten am besten nur an einem Gerät anlegen und dann abgleichen, sonst entstehen doppelte Einträge.</p>
+    <p class="mut">Die Datei enthält Herzfrequenzdaten, also Gesundheitsdaten. Gib den OneDrive-Ordner nur gezielt frei.</p>
+  </section>
+  <section class="card">
+    <h3>Dieses Gerät zurücksetzen</h3>
+    <p class="mut">Löscht alle Athleten, Zonen und Einheiten in diesem Browser. Die Datei in OneDrive bleibt unverändert.</p>
+    <button id="wipe">Alle Daten auf diesem Gerät löschen</button>
+  </section>
+</section>
+
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg"></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const DEF_NAMES=["Regeneration","Grundlage","Tempo","Schwelle","Maximal"],DEF_PCT=[60,70,80,90];
+const PRESETS={3:{names:["Niedrig","Mittel","Hoch"],pct:[82,87]},5:{names:DEF_NAMES,pct:DEF_PCT}};
+const STOPS=[[127,178,220],[92,192,138],[242,207,61],[242,144,58],[238,90,78]];
+const zc=(i,n)=>{if(n<2)return"rgb(127,178,220)";const t=i/(n-1)*4,k=Math.min(3,Math.floor(t)),f=t-k,a=STOPS[k],b=STOPS[k+1];return`rgb(${a.map((v,j)=>Math.round(v+(b[j]-v)*f)).join(",")})`};
+const APPVER="2 vom 26.11.2026";
+const now=()=>Date.now(),uid=p=>p+now().toString(36)+Math.random().toString(36).slice(2,6);
+const sum=a=>a.reduce((x,y)=>x+y,0),mean=a=>a.length?sum(a)/a.length:null;
+const amax=a=>a.reduce((x,y)=>y>x?y:x,-Infinity),amin=a=>a.reduce((x,y)=>y<x?y:x,Infinity);
+const fmtDT=t=>new Date(t).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+const mmss=s=>{s=Math.max(0,Math.round(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,"0");return h?`${h}:${String(m).padStart(2,"0")}:${x}`:`${m}:${x}`};
+const int=v=>{v=Math.round(+v);return v>0?v:null};
+const D=$("#dlg"),FSA=!!window.showOpenFilePicker,DBNAME="hf-live-datenbank.json";
+
+/* ---------- Speicher im Browser (IndexedDB) ---------- */
+let idb=null;
+const openIDB=()=>new Promise(r=>{try{const q=indexedDB.open("hf-live",1);q.onupgradeneeded=()=>q.result.createObjectStore("kv");q.onsuccess=()=>r(q.result);q.onerror=q.onblocked=()=>r(null)}catch(e){r(null)}});
+const kvGet=k=>new Promise(r=>{if(!idb)return r(undefined);try{const q=idb.transaction("kv").objectStore("kv").get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(undefined)}catch(e){r(undefined)}});
+const kvSet=(k,v)=>new Promise(r=>{if(!idb)return r(false);try{const t=idb.transaction("kv","readwrite");t.objectStore("kv").put(v,k);t.oncomplete=()=>r(true);t.onerror=t.onabort=()=>r(false)}catch(e){r(false)}});
+
+/* ---------- Datenbank ---------- */
+const freshDB=()=>({format:"hf-live",version:1,updatedAt:0,athletes:[],sports:["Laufen","Rad","Schwimmen","Ergo"].map((name,i)=>({id:"s"+(i+1),name,updatedAt:1})),template:{names:DEF_NAMES.slice(),pct:DEF_PCT.slice(),updatedAt:1},zones:{},sessions:[],deleted:{}});
+let DB=freshDB(),META={lastChange:0,lastExport:0,lastSync:0},FH=null,RUN=null,testN=0,warnedSave=false;
+const SEN={},LV={};
+async function save(){DB.updatedAt=META.lastChange=now();const ok=await kvSet("db",DB);await kvSet("meta",META);if(!ok&&!warnedSave){warnedSave=true;warn("Speichern im Browser hat nicht geklappt. Bitte die Datenbank jetzt exportieren.")}status()}
+const ath=id=>DB.athletes.find(a=>a.id===id),spo=id=>DB.sports.find(s=>s.id===id);
+const sorted=()=>[...DB.athletes].sort((a,b)=>a.name.localeCompare(b.name,"de"));
+const hfmax=a=>a&&a.maxHr?+a.maxHr:a&&a.birthYear?Math.round(208-0.7*(new Date().getFullYear()-a.birthYear)):null;
+const tpl=()=>DB.template&&Array.isArray(DB.template.names)&&Array.isArray(DB.template.pct)?DB.template:{names:DEF_NAMES,pct:DEF_PCT};
+/* Zonenprofil: names = Namen aller Zonen, lim = Obergrenzen aller Zonen außer der letzten (bpm) */
+const fromTpl=(m,r)=>{const t=tpl();r=r||0;return{names:t.names.slice(),lim:t.pct.map(p=>Math.round(r+p/100*(m-r)))}};
+const defProf=a=>fromTpl(hfmax(a)||190,a&&a.restHr);
+const zrec=(aid,sid)=>DB.zones[aid+"|"+sid];
+const normRec=r=>!r?null:r.names&&r.lim?{names:r.names,lim:r.lim}:r.limits?{names:DEF_NAMES.slice(0,r.limits.length+1),lim:r.limits}:null;
+const prof=(aid,sid)=>normRec(zrec(aid,sid))||defProf(ath(aid));
+const pz=p=>p.zones||{names:DEF_NAMES.slice(0,(p.limits||[]).length+1),lim:p.limits||[]};
+const checkZ=(z,lo,hi)=>{const lim=z.lim.map(v=>Math.round(+v));if(lim.length!==z.names.length-1||lim.some(v=>!(v>=lo&&v<=hi))||lim.some((v,i)=>i&&v<=lim[i-1]))return null;return{names:z.names.map((n,i)=>String(n).trim().slice(0,24)||`Zone ${i+1}`),lim}};
+const zoneOf=(b,l)=>l.filter(x=>b>x).length;
+const athOf=k=>DB.athletes.find(a=>a.sensor===k);
+const tomb=id=>{DB.deleted[id]=now()};
+
+function parseDB(text){
+  let d;try{d=JSON.parse(text)}catch(e){throw new Error("Die Datei ist keine gültige Datenbankdatei.")}
+  if(!d||d.format!=="hf-live"||!Array.isArray(d.athletes)||!Array.isArray(d.sessions)||!Array.isArray(d.sports))throw new Error("Das ist keine HF-Live-Datenbank.");
+  if(!d.zones||typeof d.zones!=="object")d.zones={};
+  if(!d.deleted||typeof d.deleted!=="object")d.deleted={};
+  if(d.template&&!(Array.isArray(d.template.names)&&Array.isArray(d.template.pct)))delete d.template;
+  if(!d.sports.length)d.sports=freshDB().sports;
+  return d;
+}
+/* Führt eine importierte Datenbank ein: je Eintrag gewinnt die neuere Version, Gelöschtes bleibt gelöscht */
+function mergeInto(base,inc){
+  const st={neu:0,akt:0,lokal:0},del={...base.deleted};
+  for(const[k,v]of Object.entries(inc.deleted))del[k]=Math.max(+del[k]||0,+v||0);
+  for(const k of Object.keys(base.deleted))if(!(k in inc.deleted))st.lokal++;
+  const merge=(a,b)=>{
+    const m=new Map(a.map(x=>[x.id,x])),seen=new Set();
+    for(const x of b){if(!x||x.id==null)continue;seen.add(x.id);const o=m.get(x.id),tx=+x.updatedAt||0,to=o?+o.updatedAt||0:0;
+      if(!o){m.set(x.id,x);st.neu++}else if(tx>to){m.set(x.id,x);st.akt++}else if(to>tx)st.lokal++}
+    for(const x of a)if(!seen.has(x.id)&&!((+del[x.id]||0)>=(+x.updatedAt||0)))st.lokal++;
+    return[...m.values()].filter(x=>!((+del[x.id]||0)>=(+x.updatedAt||0)));
+  };
+  base.athletes=merge(base.athletes,inc.athletes);base.sports=merge(base.sports,inc.sports);base.sessions=merge(base.sessions,inc.sessions);
+  for(const[k,z]of Object.entries(inc.zones)){const o=base.zones[k];if(!o){base.zones[k]=z;st.neu++}else if((+z.updatedAt||0)>(+o.updatedAt||0)){base.zones[k]=z;st.akt++}else if((+o.updatedAt||0)>(+z.updatedAt||0))st.lokal++}
+  for(const k of Object.keys(base.zones))if(!(k in inc.zones))st.lokal++;
+  const bt=base.template,it=inc.template,tb=bt?+bt.updatedAt||0:0,ti=it?+it.updatedAt||0:0;
+  if(ti>tb){base.template=it;st.akt++}else if(tb>ti)st.lokal++;
+  base.deleted=del;if(!base.sports.length)base.sports=freshDB().sports;
+  return st;
+}
+
+/* ---------- Sensoren (Web Bluetooth, Standard-Herzfrequenzprofil) ---------- */
+function feed(s,bpm){
+  if(!(bpm>=25&&bpm<=250))return;
+  const t=now();s.bpm=bpm;s.last=t;s.state="ok";
+  const a=athOf(s.key);if(!a)return;
+  const L=LV[a.id]||(LV[a.id]={tiz:null,sum:0,cnt:0,lastT:0,rec:null,pauseAt:0});
+  const p=RUN&&(RUN.parts[a.id]||(RUN.parts[a.id]={athleteId:a.id,name:a.name,zones:JSON.parse(JSON.stringify(prof(a.id,RUN.sportId))),samples:[],lastRec:0}));
+  if(p&&!p.zones)p.zones=pz(p);
+  L.prof=p?p.zones:prof(a.id,$("#sport").value);
+  const n=L.prof.names.length;if(!L.tiz||L.tiz.length!==n)L.tiz=new Array(n).fill(0);
+  L.bpm=bpm;L.last=t;L.zone=zoneOf(bpm,L.prof.lim);
+  if(!p||t-p.lastRec<950)return;
+  if(L.lastT)L.tiz[L.zone]+=Math.min((t-L.lastT)/1000,5);
+  L.lastT=p.lastRec=t;L.sum+=bpm;L.cnt++;
+  p.samples.push([Math.round((t-RUN.start)/100)/10,bpm]);
+}
+function onHR(s,v){const f=v.getUint8(0);feed(s,f&1?v.getUint16(1,true):v.getUint8(1))}
+async function pair(){
+  if(!navigator.bluetooth)return toast(window.isSecureContext?"Dieser Browser kann keine Bluetooth-Sensoren verbinden. Bitte Chrome oder Edge auf PC oder Android nutzen.":"Bluetooth braucht eine https-Adresse oder die direkt geöffnete Datei.");
+  let d;
+  try{d=await navigator.bluetooth.requestDevice({filters:[{services:["heart_rate"]}],optionalServices:["battery_service"]})}
+  catch(e){if(e.name!=="NotFoundError")toast(e.name==="SecurityError"?"Bluetooth ist in dieser Ansicht gesperrt. Öffne die Datei direkt in Chrome.":"Kopplung nicht möglich: "+e.message);return}
+  attach(d);
+}
+function attach(d){
+  for(const s of Object.values(SEN))if(s.device&&s.device.id===d.id){if(s.state!=="ok")connect(s);return}
+  let key=d.name||"Sensor";if(SEN[key])key+=" #"+String(d.id).slice(-4);
+  const s=SEN[key]={key,device:d,state:"verbinde",stop:false};
+  d.addEventListener("gattserverdisconnected",()=>{if(s.stop)return;s.state="getrennt";setTimeout(()=>connect(s),2000)});
+  connect(s);drawLive();
+}
+async function connect(s){
+  if(s.stop||s.busy)return;s.busy=true;s.state="verbinde";
+  try{
+    const g=await s.device.gatt.connect();
+    const c=await(await g.getPrimaryService("heart_rate")).getCharacteristic("heart_rate_measurement");
+    if(!c._hf){c._hf=1;c.addEventListener("characteristicvaluechanged",e=>onHR(s,e.target.value))}
+    await c.startNotifications();s.state="ok";s.last=now();
+    try{const b=await(await g.getPrimaryService("battery_service")).getCharacteristic("battery_level");s.battery=(await b.readValue()).getUint8(0)}catch(e){}
+  }catch(e){s.state="getrennt";if(!s.stop)setTimeout(()=>connect(s),5000)}
+  finally{s.busy=false}
+}
+async function known(){
+  try{const ds=await navigator.bluetooth.getDevices();if(!ds.length)return toast("Keine gespeicherten Sensoren. Bitte einmal neu koppeln.");ds.forEach(attach);toast(ds.length+" Sensor(en) werden verbunden …")}
+  catch(e){toast("Gespeicherte Sensoren sind hier nicht verfügbar. Bitte neu koppeln.")}
+}
+function removeSensor(k){const s=SEN[k];if(!s)return;s.stop=true;try{if(s.device&&s.device.gatt.connected)s.device.gatt.disconnect()}catch(e){}clearInterval(s.timer);delete SEN[k];drawLive()}
+function addTest(){
+  const key="Testsensor "+(++testN),s=SEN[key]={key,test:true,state:"ok",v:95+Math.random()*30,ph:Math.random()*6,t:0,battery:100};
+  s.timer=setInterval(()=>{s.t++;const tgt=128+40*Math.sin(s.t/45+s.ph);s.v+=(tgt-s.v)*.12+(Math.random()-.5)*3;feed(s,Math.round(s.v))},1000);
+  drawLive();toast(key+" hinzugefügt. Ordne ihn unten einem Athleten zu.");
+}
+async function assign(aid,k){
+  const a=ath(aid);if(!a)return;
+  for(const o of DB.athletes)if(o!==a&&o.sensor===k){o.sensor=null;o.updatedAt=now()}
+  a.sensor=k;a.updatedAt=now();await save();drawAll();
+}
+
+/* ---------- Einheiten ---------- */
+function startRun(){
+  const sid=$("#sport").value;
+  RUN={id:uid("e"),sportId:sid,sportName:(spo(sid)||{}).name||"",title:$("#title").value.trim(),start:now(),laps:[],parts:{}};
+  for(const L of Object.values(LV))Object.assign(L,{tiz:null,sum:0,cnt:0,lastT:0,pauseAt:0,rec:null});
+  kvSet("run",RUN);ctl();
+}
+const endLap=t=>{const l=RUN.laps[RUN.laps.length-1];if(l&&!l.end)l.end=t};
+function lap(label){
+  if(!RUN)return;const t=now();endLap(t);RUN.laps.push({label,start:t,end:null});
+  for(const L of Object.values(LV)){L.sum=0;L.cnt=0;L.rec=null;L.pauseAt=label==="Pause"?t:0;L.hr0=L.bpm}
+  kvSet("run",RUN);drawLive();
+}
+async function stopRun(atLast){
+  if(!RUN)return;
+  const ps=Object.values(RUN.parts),last=amax(ps.map(p=>p.samples.length?p.samples[p.samples.length-1][0]:0));
+  const t=atLast?RUN.start+Math.max(last,1)*1000:now();endLap(t);
+  const laps=RUN.laps.map(l=>({label:l.label,from:(l.start-RUN.start)/1000,to:((l.end||t)-RUN.start)/1000}));
+  const e={id:RUN.id,sportId:RUN.sportId,sportName:RUN.sportName,title:RUN.title,start:RUN.start,end:t,updatedAt:now(),laps,
+    participants:ps.filter(p=>p.samples.length>=2).map(p=>({athleteId:p.athleteId,name:p.name,zones:pz(p),samples:p.samples,summary:summarize(p.samples,pz(p),laps)}))};
+  RUN=null;await kvSet("run",null);ctl();
+  if(!e.participants.length)return toast("Einheit beendet. Es kamen keine Messwerte an, daher wurde nichts gespeichert.");
+  DB.sessions.push(e);await save();drawAll();afterSave(e);
+}
+function clean(sm){const ok=[];for(const s of sm){const p=ok[ok.length-1];if(p&&Math.abs(s[1]-p[1])/Math.max(s[0]-p[0],.5)>20)continue;ok.push(s)}return ok}
+const weights=sm=>sm.map((s,i)=>i<sm.length-1?Math.min(sm[i+1][0]-s[0],5):1);
+function tizOf(sm,lim){const w=weights(sm),t=new Array(lim.length+1).fill(0);sm.forEach((s,i)=>t[zoneOf(s[1],lim)]+=w[i]);return t}
+/* Kennzahlen: Zeit in Zonen, TRIMP nach Edwards, Drift (2. zu 1. Hälfte), Erholung 60 s nach Intervallende */
+function summarize(sm,z,laps){const lim=z.lim;
+  const ok=clean(sm),w=weights(ok),tiz=tizOf(ok,lim),hr=ok.map(s=>s[1]);
+  const mid=(ok[0][0]+ok[ok.length-1][0])/2,a1=mean(ok.filter(s=>s[0]<mid).map(s=>s[1])),a2=mean(ok.filter(s=>s[0]>=mid).map(s=>s[1]));
+  const near=x=>{let b=null;for(const s of ok)if(Math.abs(s[0]-x)<=3&&(!b||Math.abs(s[0]-x)<Math.abs(b[0]-x)))b=s;return b};
+  const cnt={};
+  const L=laps.map(l=>{
+    cnt[l.label]=(cnt[l.label]||0)+1;
+    const seg=ok.filter(s=>s[0]>=l.from&&s[0]<l.to);if(!seg.length)return null;
+    const r0=near(l.to),r60=near(l.to+60);
+    return{label:l.label+" "+cnt[l.label],dur:Math.round(l.to-l.from),avg:Math.round(mean(seg.map(s=>s[1]))),max:amax(seg.map(s=>s[1])),tiz:tizOf(seg,lim).map(Math.round),hrr:l.label==="Intervall"&&r0&&r60?r0[1]-r60[1]:null};
+  }).filter(Boolean);
+  const h=L.map(x=>x.hrr).filter(x=>x!=null);
+  return{dur:Math.round(ok[ok.length-1][0]-ok[0][0]),avg:Math.round(sum(ok.map((s,i)=>s[1]*w[i]))/(sum(w)||1)),max:amax(hr),min:amin(hr),
+    tiz:tiz.map(Math.round),trimp:Math.round(sum(tiz.map((v,i)=>v/60*(i+1)))),drift:a1&&a2?Math.round((a2-a1)/a1*1000)/10:null,
+    hrr:h.length?Math.round(mean(h)):null,laps:L,artifacts:sm.length-ok.length};
+}
+async function afterSave(e){
+  if(FH&&await perm(false)&&await sync(true))return toast("Einheit gespeichert und mit „"+FH.name+"“ abgeglichen.");
+  dlg(`<h2>Einheit gespeichert</h2>${e.participants.map(p=>`<p><b>${esc(p.name)}</b> · Ø ${p.summary.avg} · max ${p.summary.max} · TRIMP ${p.summary.trimp}</p>`).join("")}
+<p class="mut">Damit OneDrive aktuell bleibt, ${FH?"gleiche jetzt mit der verknüpften Datei ab":"exportiere jetzt die Datenbank und ersetze die alte Datei in OneDrive"}.</p>
+<div class="row end">${FH?`<button class="pri" id="syncD">Jetzt abgleichen</button>`:`<button class="pri" id="expD">Datenbank exportieren</button>`}<button data-ses="${esc(e.id)}">Auswertung ansehen</button><button data-close>Später</button></div>`);
+}
+
+/* ---------- Dateien: Export, Import, verknüpfte OneDrive-Datei ---------- */
+function download(name,blob){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+const markExported=async()=>{META.lastExport=now();await kvSet("meta",META);status()};
+async function exportDB(){download(DBNAME,new Blob([JSON.stringify(DB)],{type:"application/json"}));await markExported();toast(`„${DBNAME}“ wurde heruntergeladen. Lege sie in deinen OneDrive-Ordner und ersetze die alte Datei.`)}
+const shareFile=()=>new File([JSON.stringify(DB)],DBNAME,{type:"application/json"});
+const canShare=()=>{try{return!!(navigator.canShare&&navigator.canShare({files:[new File(["{}"],DBNAME,{type:"application/json"})]}))}catch(e){return false}};
+async function shareDB(){try{await navigator.share({files:[shareFile()],title:"HF-Live-Datenbank"});await markExported()}catch(e){if(e.name!=="AbortError")toast("Teilen nicht möglich: "+e.message)}}
+async function importFile(el){
+  const f=el.files[0];el.value="";if(!f)return;
+  if(RUN)return toast("Bitte erst die laufende Einheit beenden.");
+  let inc;try{inc=parseDB(await f.text())}catch(e){return toast(e.message)}
+  if(document.querySelector("input[name=im]:checked").value==="replace"){
+    if(!await ask("Alle Daten auf diesem Gerät durch den Inhalt der Datei ersetzen?","Ersetzen","Abbrechen",true))return;
+    DB=inc;await save();await markExported();drawAll();return toast("Datenbank ersetzt.");
+  }
+  const st=mergeInto(DB,inc);await save();if(!st.lokal)await markExported();drawAll();
+  toast(`Import fertig: ${st.neu} neu, ${st.akt} aktualisiert.`+(st.lokal?" Dieses Gerät hat zusätzliche Daten. Bitte danach wieder exportieren.":""));
+}
+async function linkFile(create){
+  try{
+    const types=[{description:"HF-Live-Datenbank",accept:{"application/json":[".json"]}}];
+    FH=create?await showSaveFilePicker({suggestedName:DBNAME,types}):(await showOpenFilePicker({types,multiple:false}))[0];
+    await kvSet("fh",FH);await sync(false);drawData();
+  }catch(e){if(e.name!=="AbortError")toast("Verknüpfen nicht möglich: "+e.message)}
+}
+async function perm(askUser){
+  if(!FH)return false;const o={mode:"readwrite"};
+  try{if(await FH.queryPermission(o)==="granted")return true;return askUser?(await FH.requestPermission(o))==="granted":false}catch(e){return false}
+}
+async function sync(quiet){
+  if(RUN&&!quiet)return toast("Bitte erst die laufende Einheit beenden."),false;
+  if(!await perm(!quiet)){if(!quiet)toast("Ohne Zugriff auf die Datei ist kein Abgleich möglich.");return false}
+  try{
+    const txt=await(await FH.getFile()).text();let st=null;
+    if(txt.trim())st=mergeInto(DB,parseDB(txt));
+    DB.updatedAt=now();const w=await FH.createWritable();await w.write(JSON.stringify(DB));await w.close();
+    META.lastExport=META.lastSync=now();await kvSet("db",DB);await kvSet("meta",META);drawAll();
+    if(!quiet)toast(`Abgeglichen mit „${FH.name}“`+(st&&(st.neu||st.akt)?`: ${st.neu} neu, ${st.akt} aktualisiert.`:"."));
+    return true;
+  }catch(e){toast("Abgleich fehlgeschlagen: "+e.message);return false}
+}
+async function wipe(){
+  if(!await ask("Alle Athleten, Zonen und Einheiten auf diesem Gerät löschen? Die Datei in OneDrive bleibt unverändert.","Alles löschen","Abbrechen",true))return;
+  if(RUN){RUN=null;ctl()}
+  DB=freshDB();META={lastChange:0,lastExport:0,lastSync:0};FH=null;
+  await kvSet("db",DB);await kvSet("meta",META);await kvSet("run",null);await kvSet("fh",null);drawAll();toast("Alle Daten auf diesem Gerät wurden gelöscht.");
+}
+
+/* ---------- Dialoge und Meldungen ---------- */
+function dlg(h){D.onclose=null;D.innerHTML=h;if(!D.open)D.showModal()}
+function closeDlg(){if(D.open)D.close()}
+function ask(text,yes,no,danger){
+  return new Promise(res=>{
+    dlg(`<p style="font-size:18px">${esc(text)}</p><div class="row end"><button class="${danger?"hot":"pri"}" id="ay">${esc(yes||"Ja")}</button><button id="an">${esc(no||"Abbrechen")}</button></div>`);
+    let done=false;const fin=v=>{if(!done){done=true;res(v)}};
+    $("#ay").onclick=()=>{fin(true);closeDlg()};$("#an").onclick=()=>{fin(false);closeDlg()};D.onclose=()=>fin(false);
+  });
+}
+let tT;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>t.hidden=true,6500)}
+function warn(m){const w=$("#warn");w.hidden=false;w.insertAdjacentHTML("beforeend",`<p>${esc(m)}</p>`)}
+function athDlg(id,pre){
+  const a=id?ath(id):{name:"",birthYear:"",restHr:"",maxHr:"",sensor:pre||""};if(!a)return;
+  const opts=[...new Set([a.sensor,...Object.keys(SEN)].filter(Boolean))];
+  dlg(`<h2>${id?"Athlet bearbeiten":"Neuer Athlet"}</h2><form id="af" class="frm">
+<label>Name<input name="name" required value="${esc(a.name)}" autocomplete="off"></label>
+<label>Geburtsjahr<input name="birthYear" type="number" inputmode="numeric" min="1920" max="${new Date().getFullYear()}" value="${esc(a.birthYear)}"></label>
+<label>Ruhepuls in bpm<input name="restHr" type="number" inputmode="numeric" min="30" max="120" value="${esc(a.restHr)}"></label>
+<label>HFmax in bpm, falls bekannt<input name="maxHr" type="number" inputmode="numeric" min="100" max="240" value="${esc(a.maxHr)}"></label>
+<label>Sensor<select name="sensor"><option value="">kein Sensor</option>${opts.map(k=>`<option value="${esc(k)}"${k===a.sensor?" selected":""}>${esc(k)}</option>`).join("")}</select></label>
+<p class="mut">Geburtsjahr, Ruhepuls und HFmax sind freiwillig. Sie ergeben die Startwerte für die Zonen, solange du keine eigenen festlegst.</p>
+<div class="row end"><button class="pri">Speichern</button><button type="button" data-close>Abbrechen</button></div></form>`);
+  $("#af").onsubmit=async ev=>{
+    ev.preventDefault();const f=new FormData(ev.target),name=String(f.get("name")).trim();if(!name)return;
+    const r=id?a:{id:uid("a")};
+    Object.assign(r,{name,birthYear:int(f.get("birthYear")),restHr:int(f.get("restHr")),maxHr:int(f.get("maxHr")),sensor:f.get("sensor")||null,updatedAt:now()});
+    if(r.sensor)for(const o of DB.athletes)if(o!==r&&o.sensor===r.sensor){o.sensor=null;o.updatedAt=now()}
+    if(!id)DB.athletes.push(r);
+    await save();closeDlg();drawAll();
+  };
+}
+async function delAth(id){
+  const a=ath(id);if(!a)return;
+  if(!await ask(`„${a.name}“ löschen? Gespeicherte Einheiten bleiben im Verlauf erhalten.`,"Löschen","Abbrechen",true))return;
+  DB.athletes=DB.athletes.filter(x=>x.id!==id);tomb(id);await save();drawAll();
+}
+function senDlg(aid){
+  const a=ath(aid);if(!a)return;const s=SEN[a.sensor];
+  dlg(`<h2>${esc(a.name)}</h2><p>Sensor: <b>${esc(a.sensor||"keiner")}</b>${s?` · ${s.state==="ok"?"verbunden":s.state==="verbinde"?"verbindet …":"getrennt"}${s.battery!=null?` · Akku ${s.battery} %`:""}`:" · nicht verbunden"}</p>
+<div class="row end"><button data-unassign="${esc(aid)}">Zuordnung lösen</button>${s?`<button data-rm="${esc(a.sensor)}">Sensor trennen</button>`:""}<button class="pri" data-close>Schließen</button></div>`);
+}
+/* Zonen-Editor: Anzahl (2–10), Namen und Grenzen frei wählbar */
+let ZE=null;
+function zRows(fs){
+  const z=ZE.st[fs.dataset.zk],n=z.names.length,pc=z.unit==="%";
+  fs.querySelector(".zr").innerHTML=z.names.map((nm,i)=>`<div class="zrow"><span class="sw" style="background:${zc(i,n)}"></span><input class="zn" data-i="${i}" value="${esc(nm)}" maxlength="24" aria-label="Name Zone ${i+1}">${i<n-1?`<span class="zf" data-i="${i}"></span><input class="zb" data-i="${i}" type="number" inputmode="numeric" min="${pc?30:40}" max="${pc?100:240}" value="${z.lim[i]}" aria-label="Obergrenze Zone ${i+1}">`:`<span class="zf zfl" data-i="${i}"></span>`}<button type="button" class="zx" data-zdel="${i}"${n<=2?" disabled":""} aria-label="Zone ${i+1} entfernen">✕</button></div>`).join("");
+  zFrom(fs);
+}
+function zFrom(fs){
+  const z=ZE.st[fs.dataset.zk],n=z.names.length;
+  fs.querySelectorAll(".zf").forEach(el=>{const i=+el.dataset.i,p=z.lim[i-1],f=Number.isFinite(p)?p+1:"…";el.textContent=i===0?"bis":i<n-1?`${f} bis`:`ab ${f} ${z.unit}`});
+}
+function zAdd(b){
+  const fs=b.closest("[data-zk]"),z=ZE.st[fs.dataset.zk],pc=z.unit==="%";
+  if(z.names.length>=10)return toast("Höchstens 10 Zonen.");
+  const last=z.lim.length?z.lim[z.lim.length-1]:(pc?60:120);
+  z.lim.push(Math.min(pc?100:240,last+(pc?5:10)));z.names.push(`Zone ${z.names.length+1}`);zRows(fs);
+}
+function zDel(b,i){
+  const fs=b.closest("[data-zk]"),z=ZE.st[fs.dataset.zk],n=z.names.length;if(n<=2)return;
+  z.names.splice(i,1);if(i===n-1)z.lim.pop();else z.lim.splice(i,1);zRows(fs);
+}
+function zTpl(b){
+  const fs=b.closest("[data-zk]"),m=+fs.querySelector(".hm").value,a=ath(ZE.aid);
+  if(!(m>=100&&m<=240))return toast("Bitte eine HFmax zwischen 100 und 240 eintragen.");
+  const p=fromTpl(m,a&&a.restHr);Object.assign(ZE.st[fs.dataset.zk],{names:p.names,lim:p.lim});zRows(fs);
+}
+function zonesDlg(aid){
+  const a=ath(aid);if(!a)return;const m=hfmax(a);ZE={aid,st:{}};
+  for(const s of DB.sports){const p=prof(aid,s.id);ZE.st[s.id]={names:p.names.slice(),lim:p.lim.slice(),unit:"bpm"}}
+  dlg(`<h2>Trainingsbereiche: ${esc(a.name)}</h2>
+<p class="mut">Lege je Sportart fest, wie viele Zonen es gibt (2 bis 10), wie sie heißen und bis zu welchem Puls in bpm sie reichen. Die letzte Zone ist nach oben offen. Ohne eigene Werte gilt das Standard-Zonenmodell mit ${m?`HFmax ${m}`:"einer angenommenen HFmax von 190"}.</p>
+${DB.sports.map(s=>`<fieldset class="zs" data-zk="${esc(s.id)}"><legend>${esc(s.name)}${normRec(zrec(aid,s.id))?"":` <span class="mut">(Standardmodell)</span>`}</legend><div class="zr"></div>
+<div class="row"><button type="button" data-zadd>+ Zone</button><label>HFmax <input class="hm" type="number" inputmode="numeric" min="100" max="240" value="${m||""}" aria-label="HFmax ${esc(s.name)}"></label><button type="button" data-ztpl>Standardmodell einsetzen</button></div></fieldset>`).join("")}
+<div class="row end"><button class="pri" data-zsave="${esc(aid)}">Speichern</button><button data-close>Abbrechen</button></div>`);
+  D.querySelectorAll("[data-zk]").forEach(zRows);
+}
+async function saveZones(aid){
+  const ch=[];
+  for(const s of DB.sports){
+    const z=ZE&&ZE.st[s.id];if(!z)continue;const c=checkZ(z,40,240);
+    if(!c)return toast(`${s.name}: Die Grenzen müssen von Zone zu Zone ansteigen und zwischen 40 und 240 bpm liegen.`);
+    const cur=prof(aid,s.id);if(JSON.stringify(c)===JSON.stringify({names:cur.names,lim:cur.lim}))continue;
+    ch.push([s.id,c]);
+  }
+  for(const[sid,c]of ch)DB.zones[aid+"|"+sid]={names:c.names,lim:c.lim,updatedAt:now()};
+  if(ch.length)await save();closeDlg();drawAll();
+  toast(ch.length?`Zonen für ${ch.length} Sportart(en) gespeichert. Sie gelten ab der nächsten Einheit.`:"Keine Änderungen.");
+}
+function tplDlg(){
+  const t=tpl();ZE={aid:null,st:{tpl:{names:t.names.slice(),lim:t.pct.slice(),unit:"%"}}};
+  dlg(`<h2>Standard-Zonenmodell</h2>
+<p class="mut">Gilt für alle Athleten und Sportarten ohne eigene Zonen und für „Standardmodell einsetzen“. Die Grenzen sind Prozent der HFmax; ist beim Athleten ein Ruhepuls hinterlegt, Prozent der Herzfrequenzreserve.</p>
+<div class="row"><button type="button" data-preset="3">Vorlage 3 Zonen</button><button type="button" data-preset="5">Vorlage 5 Zonen</button></div>
+<fieldset class="zs" data-zk="tpl" style="margin-top:10px"><legend>Zonen</legend><div class="zr"></div><div class="row"><button type="button" data-zadd>+ Zone</button></div></fieldset>
+<p class="mut">Die Vorlagen sind grobe Richtwerte. Schwellen aus einem Leistungstest sind genauer.</p>
+<div class="row end"><button class="pri" data-tsave>Speichern</button><button data-close>Abbrechen</button></div>`);
+  zRows(D.querySelector("[data-zk=tpl]"));
+}
+function zPreset(k){const p=PRESETS[k];if(!p)return;ZE.st.tpl={names:p.names.slice(),lim:p.pct.slice(),unit:"%"};zRows(D.querySelector("[data-zk=tpl]"))}
+async function saveTpl(){
+  const c=checkZ(ZE.st.tpl,30,100);if(!c)return toast("Die Prozentgrenzen müssen von Zone zu Zone ansteigen und zwischen 30 und 100 liegen.");
+  DB.template={names:c.names,pct:c.lim,updatedAt:now()};await save();closeDlg();drawAll();toast("Standard-Zonenmodell gespeichert.");
+}
+function drawTpl(){
+  const t=tpl(),n=t.names.length;
+  $("#tplc").innerHTML=`<div class="zleg">${t.names.map((nm,i)=>`<span><i style="background:${zc(i,n)}"></i>${esc(nm)} ${i<n-1?`bis ${t.pct[i]} %`:`ab ${t.pct[n-2]+1} %`}</span>`).join("")}</div>
+<p class="mut">${n} Zonen. Gilt für alle Athleten und Sportarten ohne eigene Zonen.</p><button class="pri" id="tplE">Standardmodell bearbeiten</button>`;
+}
+function renDlg(sid){
+  const s=spo(sid);if(!s)return;
+  dlg(`<h2>Sportart umbenennen</h2><form id="rf" class="frm"><label>Name<input name="n" required value="${esc(s.name)}" autocomplete="off"></label><div class="row end"><button class="pri">Speichern</button><button type="button" data-close>Abbrechen</button></div></form>`);
+  $("#rf").onsubmit=async ev=>{ev.preventDefault();const n=String(new FormData(ev.target).get("n")).trim();if(!n)return;s.name=n;s.updatedAt=now();await save();closeDlg();drawAll()};
+}
+async function delSport(sid){
+  const s=spo(sid);if(!s)return;
+  if(RUN&&RUN.sportId===sid)return toast("Diese Sportart wird gerade in der laufenden Einheit genutzt.");
+  if(!await ask(`Sportart „${s.name}“ löschen? Gespeicherte Einheiten bleiben erhalten.`,"Löschen","Abbrechen",true))return;
+  DB.sports=DB.sports.filter(x=>x.id!==sid);tomb(sid);await save();drawAll();
+}
+function recover(r){
+  dlg(`<h2>Unterbrochene Einheit gefunden</h2><p>„${esc(r.title||r.sportName||"Einheit")}“ vom ${fmtDT(r.start)} mit ${Object.keys(r.parts).length} Teilnehmern wurde nicht beendet, vermutlich wurde die Seite geschlossen.</p>
+<p class="mut">Zum Fortsetzen müssen die Sensoren neu verbunden werden.</p>
+<div class="row end"><button class="pri" id="rc">Fortsetzen</button><button id="rs">Beenden und speichern</button><button id="rd">Verwerfen</button></div>`);
+  $("#rc").onclick=()=>{RUN=r;closeDlg();ctl()};
+  $("#rs").onclick=async()=>{RUN=r;closeDlg();await stopRun(true)};
+  $("#rd").onclick=async()=>{closeDlg();await kvSet("run",null)};
+}
+
+/* ---------- Auswertung einer Einheit ---------- */
+const zbar=(t,names)=>{const n=t.length;return`<div class="zbar">${t.map((v,i)=>`<i style="flex-grow:${v};background:${zc(i,n)}"></i>`).join("")}</div>`+(names?`<div class="zleg">${t.map((v,i)=>`<span><i style="background:${zc(i,n)}"></i>${esc(names[i]||"Zone "+(i+1))} ${mmss(v)}</span>`).join("")}</div>`:"")};
+function curve(p,e){
+  const sm=p.samples,s=p.summary,z=pz(p),l=z.lim,n=z.names.length;if(sm.length<2||!l.length)return"";
+  const T=sm[sm.length-1][0]||1,lo=Math.min(s.min,l[0])-8,hi=Math.max(s.max,l[l.length-1])+8,Y=v=>(hi-v)/(hi-lo)*140,X=v=>(v/T*600).toFixed(1);
+  const st=Math.max(1,Math.floor(sm.length/600)),pts=sm.filter((_,i)=>i%st===0).map(x=>X(x[0])+","+Y(x[1]).toFixed(1)).join(" ");
+  const ed=[lo,...l,hi];
+  const bands=z.names.map((_,i)=>{const a=Math.max(ed[i],lo),b=Math.min(ed[i+1],hi);return b>a?`<rect x="0" y="${Y(b).toFixed(1)}" width="600" height="${(Y(a)-Y(b)).toFixed(1)}" fill="${zc(i,n)}" opacity=".4"/>`:""}).join("");
+  const marks=e.laps.map(x=>`<line x1="${X(x.from)}" x2="${X(x.from)}" y1="0" y2="140" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>`).join("");
+  return`<div class="cv"><svg viewBox="0 0 600 140" preserveAspectRatio="none" role="img" aria-label="Herzfrequenzverlauf">${bands}${marks}<polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg><div class="cvl"><span>0:00</span><span>${s.min}–${s.max} bpm</span><span>${mmss(T)}</span></div></div>`;
+}
+function detail(id){
+  const e=DB.sessions.find(x=>x.id===id);if(!e)return;
+  dlg(`<h2>${esc(e.title||e.sportName||"Einheit")}</h2><p class="mut">${fmtDT(e.start)} · ${esc(e.sportName)} · ${mmss((e.end-e.start)/1000)} · ${e.participants.length} Teilnehmer</p>
+${e.participants.map(p=>{const s=p.summary;return`<section class="pp"><h3>${esc(p.name)}</h3>
+<div class="kpis"><div><b class="num">${s.avg}</b><span>Ø bpm</span></div><div><b class="num">${s.max}</b><span>max bpm</span></div><div><b class="num">${s.trimp}</b><span>TRIMP</span></div><div><b class="num">${s.drift==null?"–":String(s.drift).replace(".",",")}</b><span>Drift %</span></div>${s.hrr!=null?`<div><b class="num">−${s.hrr}</b><span>Erholung 60 s</span></div>`:""}</div>
+${curve(p,e)}${zbar(s.tiz,pz(p).names)}
+${s.laps.length?`<table class="tbl"><thead><tr><th>Abschnitt</th><th class="n">Dauer</th><th class="n">Ø</th><th class="n">max</th><th class="n">Erholung</th></tr></thead><tbody>${s.laps.map(x=>`<tr><td>${esc(x.label)}</td><td class="n">${mmss(x.dur)}</td><td class="n">${x.avg}</td><td class="n">${x.max}</td><td class="n">${x.hrr!=null?"−"+x.hrr:"–"}</td></tr>`).join("")}</tbody></table>`:""}
+${s.artifacts?`<p class="mut">${s.artifacts} unplausible Messwerte wurden nicht mitgerechnet.</p>`:""}</section>`}).join("")}
+<p class="mut">TRIMP: Minuten je Zone mal Zonennummer, bei 5 Zonen also nach Edwards, bei 3 schwellenbasierten Zonen nach Lucia. Drift: Ø der zweiten gegenüber der ersten Hälfte.</p>
+<div class="row end"><button data-csv="${esc(e.id)}">Als CSV exportieren</button><button data-del="${esc(e.id)}">Löschen</button><button class="pri" data-close>Schließen</button></div>`);
+}
+function csv(id){
+  const e=DB.sessions.find(x=>x.id===id);if(!e)return;const rows=["Athlet;Sekunde;Herzfrequenz;Zone;Zonenname"];
+  for(const p of e.participants){const z=pz(p);for(const s of p.samples){const k=zoneOf(s[1],z.lim);rows.push([p.name.replace(/;/g,","),String(s[0]).replace(".",","),s[1],k+1,String(z.names[k]).replace(/;/g,",")].join(";"))}}
+  download(`einheit-${new Date(e.start).toISOString().slice(0,10)}-${(e.sportName||"").replace(/[^\wäöüÄÖÜß-]+/g,"_")}.csv`,new Blob(["﻿"+rows.join("\r\n")],{type:"text/csv"}));
+}
+async function delSes(id){
+  if(!await ask("Diese Einheit endgültig löschen?","Löschen","Abbrechen",true))return;
+  DB.sessions=DB.sessions.filter(x=>x.id!==id);tomb(id);await save();drawAll();
+}
+
+/* ---------- Anzeige ---------- */
+function tab(n){
+  $$(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===n));
+  $$(".view").forEach(v=>v.hidden=v.id!=="v-"+n);
+  ({hist:drawHist,ath:drawAth,data:drawData,live:drawLive})[n]();
+}
+function tiles(){
+  const ids=new Set();for(const s of Object.values(SEN)){const a=athOf(s.key);if(a)ids.add(a.id)}
+  if(RUN)for(const id of Object.keys(RUN.parts))ids.add(id);
+  return[...ids].map(ath).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name,"de"));
+}
+let gridKey="",poolKey="";
+function drawLive(){
+  const t=now(),list=tiles(),G=$("#grid"),k=list.map(a=>a.id).join("|");
+  if(k!==gridKey){gridKey=k;G.innerHTML=list.map(a=>`<article class="tile"><h3><span class="nm"></span><button class="mini" data-tsen="${esc(a.id)}"></button></h3><div class="bpm num"></div><div class="zl"></div><div class="inf"></div><div class="tiz"></div></article>`).join("")}
+  list.forEach((a,i)=>upd(G.children[i],a,t));
+  const free=Object.values(SEN).filter(s=>!athOf(s.key)),pk=free.map(s=>s.key).join("|")+"#"+DB.athletes.map(a=>a.id+":"+a.name+":"+(a.sensor||"")).join();
+  if(pk!==poolKey){poolKey=pk;const opts=sorted().filter(a=>!a.sensor||!SEN[a.sensor]).map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("");
+    $("#pool").innerHTML=free.length?`<h3>Neue Sensoren, bitte zuordnen</h3><div class="pool">${free.map(s=>`<div class="pc"><b>${esc(s.key)}</b><span class="num" data-bpm="${esc(s.key)}"></span><select data-assign="${esc(s.key)}" aria-label="Athlet zuordnen"><option value="">Athlet zuordnen …</option>${opts}<option value="+">+ neuer Athlet</option></select><button data-rm="${esc(s.key)}">Entfernen</button></div>`).join("")}</div>`:""}
+  $$("[data-bpm]").forEach(el=>{const s=SEN[el.dataset.bpm];el.textContent=!s?"":s.state==="ok"&&t-(s.last||0)<3000?s.bpm+" bpm":s.state==="getrennt"?"getrennt":"verbindet …"});
+  $("#empty").hidden=!!(list.length||free.length);
+  const lp=RUN&&RUN.laps[RUN.laps.length-1];
+  $("#clock").textContent=RUN?`Läuft ${mmss((t-RUN.start)/1000)}`+(lp?` · ${lp.label} ${mmss((t-lp.start)/1000)}`:""):"";
+  $("#sl").hidden=!FH||!!RUN;
+  if(FH)$("#slt").textContent=`OneDrive-Datei „${FH.name}“`+(META.lastSync?` · zuletzt abgeglichen ${fmtDT(META.lastSync)}`:" · noch nicht abgeglichen");
+}
+function upd(el,a,t){
+  const s=SEN[a.sensor],L=LV[a.id]||{},lost=!s||s.state!=="ok"||!L.last||t-L.last>3000,z=L.zone,mx=hfmax(a);
+  const P=L.prof||prof(a.id,RUN?RUN.sportId:$("#sport").value),n=P.names.length,tz=L.tiz&&L.tiz.length===n?L.tiz:new Array(n).fill(0);
+  if(L.pauseAt&&L.rec==null&&!lost&&L.hr0&&t-L.pauseAt>=60000)L.rec=L.hr0-L.bpm;
+  const off=lost||z==null||z>=n;
+  el.classList.toggle("lost",off);
+  if(off)el.style.removeProperty("--c");else el.style.setProperty("--c",zc(z,n));
+  const q=c=>el.querySelector(c);
+  q(".nm").textContent=a.name;
+  q(".mini").textContent=s&&s.battery!=null?`Akku ${s.battery} %`:"Sensor";
+  q(".bpm").textContent=off?"–":L.bpm;
+  q(".zl").textContent=off?(!s?"Sensor nicht verbunden":s.state==="verbinde"?"verbindet …":s.state==="getrennt"?"getrennt, verbinde neu …":"Signalverlust"):`Z${z+1} ${P.names[z]}`+(mx?` · ${Math.round(L.bpm/mx*100)} % HFmax`:"");
+  q(".inf").textContent=[RUN&&L.cnt?`Ø Abschnitt ${Math.round(L.sum/L.cnt)}`:"",L.rec!=null?`Erholung −${L.rec} nach 60 s`:""].filter(Boolean).join(" · ");
+  const bar=q(".tiz");if(bar.children.length!==n)bar.innerHTML=P.names.map((_,i)=>`<i style="background:${zc(i,n)}"></i>`).join("");
+  [...bar.children].forEach((c,i)=>c.style.flexGrow=tz[i]);
+}
+function drawAth(){
+  $("#alist").innerHTML=DB.athletes.length?sorted().map(a=>{const m=hfmax(a),own=DB.sports.filter(s=>normRec(zrec(a.id,s.id))).map(s=>`${s.name} (${normRec(zrec(a.id,s.id)).names.length})`);
+    return`<div class="arow"><div><b style="font-size:18px">${esc(a.name)}</b><div class="mut">${m?`HFmax ${m}${a.maxHr?"":" (geschätzt)"}`:"HFmax unbekannt"} · Sensor: ${a.sensor?esc(a.sensor):"keiner"} · Eigene Zonen: ${own.length?esc(own.join(", ")):"noch keine"}</div></div>
+<div class="row"><button class="pri" data-zones="${esc(a.id)}">Zonen</button><button data-edit="${esc(a.id)}">Bearbeiten</button><button data-delath="${esc(a.id)}">Löschen</button></div></div>`}).join("")
+    :`<p class="empty">Noch keine Athleten. Lege den ersten an oder koppel im Live-Bereich einen Sensor und wähle dort „+ neuer Athlet“.</p>`;
+  drawTpl();
+  $("#slist").innerHTML=DB.sports.map(s=>`<span class="chipr">${esc(s.name)}<button class="mini" data-ren="${esc(s.id)}">Umbenennen</button>${DB.sports.length>1?`<button class="mini" data-delsp="${esc(s.id)}">Löschen</button>`:""}</span>`).join("");
+}
+function weeks(aid,list){
+  const W=new Map();
+  for(const e of list){const p=e.participants.find(p=>p.athleteId===aid);if(!p)continue;const d=new Date(e.start);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);
+    const w=W.get(+d)||{t:0,m:0};w.t+=p.summary.trimp;w.m+=p.summary.dur/60;W.set(+d,w)}
+  const ks=[...W.keys()].sort((a,b)=>a-b).slice(-8),mx=Math.max(1,...ks.map(k=>W.get(k).t));
+  return ks.length?`<div class="card"><h3>Belastung pro Woche</h3>${ks.map(k=>{const w=W.get(k);return`<div class="wk"><span>ab ${new Date(k).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})}</span><div class="wb"><i style="width:${(w.t/mx*100).toFixed(1)}%"></i></div><span class="num">${Math.round(w.t)} TRIMP · ${Math.round(w.m)} min</span></div>`}).join("")}</div>`:"";
+}
+function drawHist(){
+  const fa=$("#hA").value,fs=$("#hS").value,fd=+$("#hT").value,t=now();
+  const list=DB.sessions.filter(e=>(!fs||e.sportId===fs)&&(!fd||t-e.start<fd*864e5)&&(!fa||e.participants.some(p=>p.athleteId===fa))).sort((a,b)=>b.start-a.start);
+  $("#hlist").innerHTML=(fa?weeks(fa,list):"")+(list.length?list.map(e=>{const p=fa&&e.participants.find(p=>p.athleteId===fa);
+    return`<button class="srow" data-ses="${esc(e.id)}"><span class="sd num">${fmtDT(e.start)}</span><span><b>${esc(e.title||e.sportName||"Einheit")}</b> · ${esc(e.sportName)} · ${mmss((e.end-e.start)/1000)}</span><span class="mut">${p?`Ø ${p.summary.avg} · max ${p.summary.max} · TRIMP ${p.summary.trimp}`:esc(e.participants.map(p=>p.name).join(", "))}</span>${p?zbar(p.summary.tiz):""}</button>`}).join("")
+    :`<p class="empty">${DB.sessions.length?"Keine Einheit passt zum Filter.":"Noch keine gespeicherten Einheiten. Starte im Live-Bereich eine Einheit und beende sie mit „Einheit beenden“."}</p>`);
+}
+function drawData(){
+  const dirty=META.lastChange>META.lastExport;
+  $("#dstat").innerHTML=`<div class="kpis"><div><b class="num">${DB.athletes.length}</b><span>Athleten</span></div><div><b class="num">${DB.sessions.length}</b><span>Einheiten</span></div><div><b class="num">${DB.sports.length}</b><span>Sportarten</span></div></div>
+<p>${META.lastChange?`Letzte Änderung ${fmtDT(META.lastChange)}`:"Noch keine Änderungen auf diesem Gerät."}${META.lastExport?` · Letzter Export oder Abgleich ${fmtDT(META.lastExport)}`:""}</p>
+${META.lastChange?`<p class="${dirty?"warnt":"okt"}">${dirty?"Dieses Gerät hat Änderungen, die noch nicht in OneDrive sind.":"Alles exportiert."}</p>`:""}`;
+  $("#fsa").hidden=!FSA;
+  $("#lnkName").textContent=FH?`Verknüpft: ${FH.name}`+(META.lastSync?` · zuletzt abgeglichen ${fmtDT(META.lastSync)}`:""):"Noch keine Datei verknüpft.";
+  $("#syncB").disabled=!FH;$("#shr").hidden=!canShare();
+  const sa=standalone();$("#inst2").hidden=!instEv||sa;$("#ver").textContent=APPVER;
+  $("#appst").textContent=sa?"HF-Live läuft als installierte App.":location.protocol==="file:"?"Du nutzt gerade die Datei-Version. Zum Installieren und für Android muss HF-Live über eine https-Adresse laufen.":instEv?"Dieses Gerät kann HF-Live als App installieren.":"Installieren über das Browser-Menü: am Android-Gerät ⋮ und „App installieren“ oder „Zum Startbildschirm hinzufügen“, am PC über das Symbol rechts in der Adressleiste.";
+}
+function status(){$("#dirty").hidden=!(META.lastChange>META.lastExport);if(!$("#v-data").hidden)drawData()}
+function fillSel(){
+  const keep=(el,h)=>{const v=el.value;el.innerHTML=h;if([...el.options].some(o=>o.value===v))el.value=v};
+  const sp=DB.sports.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+  keep($("#sport"),sp);keep($("#hS"),`<option value="">Alle Sportarten</option>`+sp);
+  keep($("#hA"),`<option value="">Alle Athleten</option>`+sorted().map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join(""));
+}
+function drawAll(){fillSel();if(RUN&&spo(RUN.sportId))$("#sport").value=RUN.sportId;drawLive();drawAth();drawHist();drawData();status()}
+let WL=null;
+async function wake(){try{if(RUN&&!WL&&navigator.wakeLock){WL=await navigator.wakeLock.request("screen");WL.addEventListener("release",()=>{WL=null})}else if(!RUN&&WL){await WL.release();WL=null}}catch(e){}}
+function ctl(){
+  const g=$("#go");g.textContent=RUN?"Einheit beenden":"Einheit starten";g.className=RUN?"hot":"pri";
+  $("#lapI").disabled=$("#lapP").disabled=!RUN;$("#sport").disabled=$("#title").disabled=!!RUN;
+  if(RUN){if(spo(RUN.sportId))$("#sport").value=RUN.sportId;$("#title").value=RUN.title}
+  wake();drawLive();
+}
+function full(){
+  const on=!document.body.classList.contains("fs");document.body.classList.toggle("fs",on);tab("live");
+  try{if(on&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
+}
+
+/* ---------- Bedienung ---------- */
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.tab)return tab(d.tab);
+  if(d.close!==undefined)return closeDlg();
+  if(d.rm){removeSensor(d.rm);closeDlg();return}
+  if(d.tsen)return senDlg(d.tsen);
+  if(d.unassign){const a=ath(d.unassign);if(a){a.sensor=null;a.updatedAt=now();await save()}closeDlg();return drawAll()}
+  if(d.zones)return zonesDlg(d.zones);
+  if(d.edit)return athDlg(d.edit);
+  if(d.delath)return delAth(d.delath);
+  if(d.zadd!==undefined)return zAdd(b);
+  if(d.zdel!==undefined)return zDel(b,+d.zdel);
+  if(d.ztpl!==undefined)return zTpl(b);
+  if(d.preset)return zPreset(d.preset);
+  if(d.tsave!==undefined)return saveTpl();
+  if(d.zsave)return saveZones(d.zsave);
+  if(d.ren)return renDlg(d.ren);
+  if(d.delsp)return delSport(d.delsp);
+  if(d.ses)return detail(d.ses);
+  if(d.csv)return csv(d.csv);
+  if(d.del)return delSes(d.del);
+  switch(b.id){
+    case"go":if(!RUN)return startRun();if(await ask("Einheit beenden und speichern?","Beenden und speichern","Weiter trainieren"))await stopRun();return;
+    case"lapI":return lap("Intervall");
+    case"lapP":return lap("Pause");
+    case"pair":return pair();
+    case"test":return addTest();
+    case"known":return known();
+    case"full":case"fsx":return full();
+    case"addA":return athDlg(null);
+    case"lnkOpen":return linkFile(false);
+    case"lnkNew":return linkFile(true);
+    case"syncB":case"syncL":return sync(false);
+    case"syncD":if(await sync(false))closeDlg();return;
+    case"expD":closeDlg();return exportDB();
+    case"exp":return exportDB();
+    case"shr":return shareDB();
+    case"impB":return $("#imp").click();
+    case"wipe":return wipe();
+    case"tplE":return tplDlg();
+    case"inst":case"inst2":return install();
+  }
+});
+document.addEventListener("change",e=>{
+  const el=e.target;
+  if(el.dataset.assign!==undefined){const k=el.dataset.assign,v=el.value;el.value="";if(v==="+")return athDlg(null,k);if(v)assign(v,k);return}
+  if(el.id==="sport")return drawLive();
+  if(["hA","hS","hT"].includes(el.id))return drawHist();
+  if(el.id==="imp")return importFile(el);
+});
+$("#fsp").addEventListener("submit",async e=>{
+  e.preventDefault();const n=$("#sname").value.trim();if(!n)return;
+  if(DB.sports.some(s=>s.name.toLowerCase()===n.toLowerCase()))return toast("Diese Sportart gibt es schon.");
+  DB.sports.push({id:uid("s"),name:n,updatedAt:now()});$("#sname").value="";await save();drawAll();
+});
+D.addEventListener("input",e=>{
+  const el=e.target,fs=el.closest("[data-zk]");if(!fs||!ZE)return;const z=ZE.st[fs.dataset.zk];if(!z)return;const i=+el.dataset.i;
+  if(el.classList.contains("zn"))z.names[i]=el.value;else if(el.classList.contains("zb")){z.lim[i]=Math.round(+el.value);zFrom(fs)}
+});
+/* Installation als App (PWA) */
+let instEv=null;
+const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEv=e;$("#inst").hidden=standalone();drawData()});
+addEventListener("appinstalled",()=>{instEv=null;$("#inst").hidden=true;drawData();toast("HF-Live wurde als App installiert. Du findest sie jetzt bei deinen Apps.")});
+async function install(){
+  if(!instEv)return toast("Installieren über das Browser-Menü: ⋮ und „App installieren“.");
+  instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$("#inst").hidden=true;drawData();
+}
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)document.body.classList.remove("fs")});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")wake();else if(RUN)kvSet("run",RUN)});
+addEventListener("pagehide",()=>{if(RUN)kvSet("run",RUN)});
+addEventListener("beforeunload",e=>{if(RUN){kvSet("run",RUN);e.preventDefault();e.returnValue=""}});
+
+(async()=>{
+  idb=await openIDB();
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+  if(!idb)warn("Speichern im Browser ist hier nicht möglich. Daten gehen beim Schließen verloren, bitte nach jeder Einheit exportieren.");
+  if(!navigator.bluetooth)warn(window.isSecureContext?"Dieser Browser kann keine Bluetooth-Sensoren verbinden. Nutze Chrome oder Edge auf PC oder Android. Der Testsensor funktioniert trotzdem.":"Bluetooth braucht eine https-Adresse oder die direkt geöffnete Datei. Der Testsensor funktioniert trotzdem.");
+  const d=await kvGet("db");if(d&&d.format==="hf-live")DB=d;
+  const m=await kvGet("meta");if(m)Object.assign(META,m);
+  if(FSA){const h=await kvGet("fh");if(h)FH=h}
+  $("#known").hidden=!(navigator.bluetooth&&navigator.bluetooth.getDevices);
+  drawAll();ctl();
+  if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+  const r=await kvGet("run");if(r&&r.start&&r.parts)recover(r);
+  setInterval(drawLive,1000);
+  setInterval(()=>{if(RUN)kvSet("run",RUN)},10000);
+})();
+}
+</script>
+</body>
+</html>
