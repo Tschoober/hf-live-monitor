@@ -218,15 +218,15 @@ legend{font-weight:700;padding:0 4px}
   <div id="dstat" class="card"></div>
   <section class="card"><h3>Als App nutzen</h3><p id="appst"></p><button id="inst2" class="pri" hidden>Jetzt als App installieren</button><p class="mut">Version <span id="ver"></span></p></section>
   <section id="fsa" class="card">
-    <h3>Direkt mit der OneDrive-Datei abgleichen (PC)</h3>
-    <p>Wähle einmal die Datenbankdatei in deinem OneDrive-Ordner. Danach lädt „Jetzt abgleichen“ die neueste Version, führt sie mit diesem Gerät zusammen und speichert das Ergebnis zurück. OneDrive verteilt die Datei dann auf deine anderen Geräte. Nach jeder Einheit wird automatisch abgeglichen.</p>
-    <div class="row"><button id="lnkOpen">Vorhandene Datei wählen</button><button id="lnkNew">Neue Datei anlegen</button><button id="syncB" class="pri">Jetzt abgleichen</button></div>
+    <h3>Automatisch mit dem OneDrive-Ordner abgleichen (PC)</h3>
+    <p>Wähle einmal einen Ordner in deinem OneDrive, z. B. OneDrive › HF-Live. HF-Live liest dort alle Datenbankdateien, auch Kopien, die du vom Handy geteilt hast, führt sie zusammen und speichert das Ergebnis als eine Datei zurück. OneDrive verteilt sie dann auf deine anderen Geräte. Nach jeder Einheit wird automatisch abgeglichen.</p>
+    <div class="row"><button id="lnkOpen">Ordner wählen</button><button id="syncB" class="pri">Jetzt abgleichen</button></div>
     <p id="lnkName" class="mut"></p>
   </section>
   <section class="card">
-    <h3>Exportieren und importieren (alle Geräte, auch Android)</h3>
-    <div class="row"><button id="exp" class="pri">Datenbank exportieren</button><button id="shr" hidden>An OneDrive teilen</button><button id="impB">Datei importieren</button></div>
-    <input type="file" id="imp" accept=".json,application/json" hidden>
+    <h3>Teilen, exportieren und importieren</h3>
+    <div class="row"><button id="shr" class="pri" hidden>Teilen, z. B. an OneDrive</button><button id="exp">Datenbank exportieren</button><button id="impB">Datei importieren</button></div>
+    <input type="file" id="imp" accept=".json,.txt,application/json,text/plain" hidden>
     <fieldset class="rad"><legend>Beim Import</legend>
       <label><input type="radio" name="im" value="merge" checked>zusammenführen (empfohlen, es geht nichts verloren)</label>
       <label><input type="radio" name="im" value="replace">alles auf diesem Gerät ersetzen</label>
@@ -234,8 +234,8 @@ legend{font-weight:700;padding:0 4px}
   </section>
   <section class="card">
     <h3>So bleibt die Datei in OneDrive aktuell</h3>
-    <p><b>Am PC</b> (Chrome oder Edge, OneDrive-Ordner eingerichtet): Am ersten Gerät „Neue Datei anlegen“ im OneDrive-Ordner, an weiteren PCs „Vorhandene Datei wählen“. Danach genügt „Jetzt abgleichen“.</p>
-    <p><b>Am Android-Gerät</b>: Vor dem Training „Datei importieren“ und im Auswahlfenster OneDrive öffnen (die OneDrive-App muss installiert sein). Nach dem Training „Datenbank exportieren“ oder „An OneDrive teilen“ und die alte Datei in OneDrive ersetzen.</p>
+    <p><b>Am PC</b> (Chrome oder Edge, OneDrive-Ordner eingerichtet): Einmal „Ordner wählen“ und den Ordner OneDrive › HF-Live nehmen. Danach gleicht der PC beim Antippen von „Jetzt abgleichen“ und nach jeder Einheit von selbst ab.</p>
+    <p><b>Am Android-Gerät</b>: <b>Laden</b>: In der OneDrive-App die Datenbankdatei öffnen bzw. lange antippen, „Teilen“ oder „Kopie senden“ wählen und dann HF-Live. Die Datei wird sofort zusammengeführt. <b>Speichern</b>: In HF-Live „Teilen, z. B. an OneDrive“ tippen, OneDrive wählen und den Ordner HF-Live. Legt OneDrive dabei eine Kopie an, statt die alte Datei zu ersetzen, ist das kein Problem: Der PC führt beim nächsten Abgleich alle Kopien zu einer Datei zusammen.</p>
     <p><b>Grundregel</b>: erst laden, dann trainieren, dann speichern. „Zusammenführen“ verliert keine Einheiten, auch wenn zwei Geräte parallel genutzt wurden. Athleten am besten nur an einem Gerät anlegen und dann abgleichen, sonst entstehen doppelte Einträge.</p>
     <p class="mut">Die Datei enthält Herzfrequenzdaten, also Gesundheitsdaten. Gib den OneDrive-Ordner nur gezielt frei.</p>
   </section>
@@ -257,14 +257,16 @@ const DEF_NAMES=["Regeneration","Grundlage","Tempo","Schwelle","Maximal"],DEF_PC
 const PRESETS={3:{names:["Niedrig","Mittel","Hoch"],pct:[82,87]},5:{names:DEF_NAMES,pct:DEF_PCT}};
 const STOPS=[[127,178,220],[92,192,138],[242,207,61],[242,144,58],[238,90,78]];
 const zc=(i,n)=>{if(n<2)return"rgb(127,178,220)";const t=i/(n-1)*4,k=Math.min(3,Math.floor(t)),f=t-k,a=STOPS[k],b=STOPS[k+1];return`rgb(${a.map((v,j)=>Math.round(v+(b[j]-v)*f)).join(",")})`};
-const APPVER="2 vom 26.11.2026";
+const APPVER="5 vom 09.12.2026";
 const now=()=>Date.now(),uid=p=>p+now().toString(36)+Math.random().toString(36).slice(2,6);
 const sum=a=>a.reduce((x,y)=>x+y,0),mean=a=>a.length?sum(a)/a.length:null;
 const amax=a=>a.reduce((x,y)=>y>x?y:x,-Infinity),amin=a=>a.reduce((x,y)=>y<x?y:x,Infinity);
 const fmtDT=t=>new Date(t).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
 const mmss=s=>{s=Math.max(0,Math.round(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,"0");return h?`${h}:${String(m).padStart(2,"0")}:${x}`:`${m}:${x}`};
 const int=v=>{v=Math.round(+v);return v>0?v:null};
-const D=$("#dlg"),FSA=!!window.showOpenFilePicker,DBNAME="hf-live-datenbank.json";
+const MOBILE=/Android|iPhone|iPad/i.test(navigator.userAgent)||!!(navigator.userAgentData&&navigator.userAgentData.mobile);
+const DBPAT=/^hf-live-datenbank.*\.(json|txt)$/i;
+const D=$("#dlg"),FSA=!!window.showDirectoryPicker&&!MOBILE,DBNAME="hf-live-datenbank.json";
 
 /* ---------- Speicher im Browser (IndexedDB) ---------- */
 let idb=null;
@@ -428,33 +430,61 @@ function summarize(sm,z,laps){const lim=z.lim;
 async function afterSave(e){
   if(FH&&await perm(false)&&await sync(true))return toast("Einheit gespeichert und mit „"+FH.name+"“ abgeglichen.");
   dlg(`<h2>Einheit gespeichert</h2>${e.participants.map(p=>`<p><b>${esc(p.name)}</b> · Ø ${p.summary.avg} · max ${p.summary.max} · TRIMP ${p.summary.trimp}</p>`).join("")}
-<p class="mut">Damit OneDrive aktuell bleibt, ${FH?"gleiche jetzt mit der verknüpften Datei ab":"exportiere jetzt die Datenbank und ersetze die alte Datei in OneDrive"}.</p>
-<div class="row end">${FH?`<button class="pri" id="syncD">Jetzt abgleichen</button>`:`<button class="pri" id="expD">Datenbank exportieren</button>`}<button data-ses="${esc(e.id)}">Auswertung ansehen</button><button data-close>Später</button></div>`);
+<p class="mut">Damit OneDrive aktuell bleibt, ${FH?"gleiche jetzt mit der verknüpften Datei ab":(canShare()?"teile jetzt die Datenbank an OneDrive":"exportiere jetzt die Datenbank und ersetze die alte Datei in OneDrive")}.</p>
+<div class="row end">${FH?`<button class="pri" id="syncD">Jetzt abgleichen</button>`:canShare()?`<button class="pri" id="shrD">Teilen, z. B. an OneDrive</button>`:`<button class="pri" id="expD">Datenbank exportieren</button>`}<button data-ses="${esc(e.id)}">Auswertung ansehen</button><button data-close>Später</button></div>`);
 }
 
 /* ---------- Dateien: Export, Import, verknüpfte OneDrive-Datei ---------- */
 function download(name,blob){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
 const markExported=async()=>{META.lastExport=now();await kvSet("meta",META);status()};
 async function exportDB(){download(DBNAME,new Blob([JSON.stringify(DB)],{type:"application/json"}));await markExported();toast(`„${DBNAME}“ wurde heruntergeladen. Lege sie in deinen OneDrive-Ordner und ersetze die alte Datei.`)}
-const shareFile=()=>new File([JSON.stringify(DB)],DBNAME,{type:"application/json"});
-const canShare=()=>{try{return!!(navigator.canShare&&navigator.canShare({files:[new File(["{}"],DBNAME,{type:"application/json"})]}))}catch(e){return false}};
-async function shareDB(){try{await navigator.share({files:[shareFile()],title:"HF-Live-Datenbank"});await markExported()}catch(e){if(e.name!=="AbortError")toast("Teilen nicht möglich: "+e.message)}}
+/* Teilen: als .json, falls der Browser das erlaubt, sonst als .txt mit demselben Inhalt */
+const SHARE_TYPES=[[DBNAME,"application/json"],["hf-live-datenbank.txt","text/plain"]];
+const shareType=()=>{try{if(navigator.canShare)for(const t of SHARE_TYPES)if(navigator.canShare({files:[new File(["{}"],t[0],{type:t[1]})]}))return t}catch(e){}return null};
+const canShare=()=>!!shareType();
+async function shareDB(){
+  const t=shareType();if(!t)return toast("Teilen ist in diesem Browser nicht möglich. Bitte „Datenbank exportieren“ nutzen.");
+  try{await navigator.share({files:[new File([JSON.stringify(DB)],t[0],{type:t[1]})],title:"HF-Live-Datenbank"});await markExported();toast("Geteilt. In OneDrive bitte den Ordner HF-Live wählen.")}
+  catch(e){if(e.name!=="AbortError")toast("Teilen nicht möglich: "+e.message)}
+}
 async function importFile(el){
-  const f=el.files[0];el.value="";if(!f)return;
-  if(RUN)return toast("Bitte erst die laufende Einheit beenden.");
-  let inc;try{inc=parseDB(await f.text())}catch(e){return toast(e.message)}
-  if(document.querySelector("input[name=im]:checked").value==="replace"){
+  const f=el.files[0];if(!f){el.value="";return}
+  if(RUN){el.value="";return toast("Bitte erst die laufende Einheit beenden.")}
+  let txt;try{txt=await f.text()}catch(e){el.value="";return fileErr(e)}
+  el.value="";
+  await importText(txt,document.querySelector("input[name=im]:checked").value);
+}
+async function importText(txt,mode){
+  let inc;try{inc=parseDB(txt)}catch(e){return toast(e.message)}
+  if(mode==="replace"){
     if(!await ask("Alle Daten auf diesem Gerät durch den Inhalt der Datei ersetzen?","Ersetzen","Abbrechen",true))return;
     DB=inc;await save();await markExported();drawAll();return toast("Datenbank ersetzt.");
   }
   const st=mergeInto(DB,inc);await save();if(!st.lokal)await markExported();drawAll();
   toast(`Import fertig: ${st.neu} neu, ${st.akt} aktualisiert.`+(st.lokal?" Dieses Gerät hat zusätzliche Daten. Bitte danach wieder exportieren.":""));
 }
-async function linkFile(create){
+/* Eine über das Android-Teilen-Menü an HF-Live geschickte Datei (vom Service Worker zwischengespeichert) */
+async function takeShared(){
+  if(!new URL(location.href).searchParams.has("shared"))return;
+  history.replaceState(null,"",location.pathname);
   try{
-    const types=[{description:"HF-Live-Datenbank",accept:{"application/json":[".json"]}}];
-    FH=create?await showSaveFilePicker({suggestedName:DBNAME,types}):(await showOpenFilePicker({types,multiple:false}))[0];
-    await kvSet("fh",FH);await sync(false);drawData();
+    const c=await caches.open("hf-live-share"),r=await c.match("shared-file");
+    if(!r)return toast("Es ist keine Datei angekommen. Bitte noch einmal teilen.");
+    const txt=await r.text();await c.delete("shared-file");await importText(txt,"merge");
+  }catch(e){fileErr(e)}
+}
+/* Lesefehler: Datei liegt meist nur in der Cloud und nicht auf dem Gerät */
+function fileErr(e){
+  if(e&&(e.name==="NotFoundError"||e.name==="NotReadableError"))return dlg(`<h2>Datei konnte nicht gelesen werden</h2>
+<p>Die Datei liegt vermutlich nur in OneDrive und noch nicht auf diesem Gerät. So klappt es:</p>
+<ol><li>OneDrive-App öffnen und die Datei <b>${DBNAME}</b> suchen.</li><li>Im Menü ⋮ der Datei „Herunterladen“ wählen. Sie landet im Ordner „Downloads“.</li><li>Hier erneut „Datei importieren“ tippen und die Datei aus „Downloads“ wählen.</li></ol>
+<div class="row end"><button class="pri" data-close>Verstanden</button></div>`);
+  toast("Die Datei konnte nicht gelesen werden: "+(e&&e.message||e));
+}
+async function linkDir(){
+  try{
+    FH=await showDirectoryPicker({id:"hflive",mode:"readwrite"});
+    await kvSet("dir",FH);await sync(false);drawData();
   }catch(e){if(e.name!=="AbortError")toast("Verknüpfen nicht möglich: "+e.message)}
 }
 async function perm(askUser){
@@ -463,21 +493,27 @@ async function perm(askUser){
 }
 async function sync(quiet){
   if(RUN&&!quiet)return toast("Bitte erst die laufende Einheit beenden."),false;
-  if(!await perm(!quiet)){if(!quiet)toast("Ohne Zugriff auf die Datei ist kein Abgleich möglich.");return false}
+  if(!await perm(!quiet)){if(!quiet)toast("Ohne Zugriff auf den Ordner ist kein Abgleich möglich.");return false}
   try{
-    const txt=await(await FH.getFile()).text();let st=null;
-    if(txt.trim())st=mergeInto(DB,parseDB(txt));
-    DB.updatedAt=now();const w=await FH.createWritable();await w.write(JSON.stringify(DB));await w.close();
+    /* alle Datenbankdateien im Ordner lesen (auch vom Handy geteilte Kopien), zusammenführen, eine Datei zurückschreiben */
+    const st={neu:0,akt:0},found=[],bad=[];
+    for await(const[name,h]of FH.entries())if(h.kind==="file"&&DBPAT.test(name))found.push([name,h]);
+    for(const[name,h]of found){
+      const txt=await(await h.getFile()).text();if(!txt.trim())continue;
+      try{const r=mergeInto(DB,parseDB(txt));st.neu+=r.neu;st.akt+=r.akt}catch(e){bad.push(name)}
+    }
+    DB.updatedAt=now();const out=await FH.getFileHandle(DBNAME,{create:true}),w=await out.createWritable();await w.write(JSON.stringify(DB));await w.close();
+    for(const[name]of found)if(name!==DBNAME&&!bad.includes(name))try{await FH.removeEntry(name)}catch(e){}
     META.lastExport=META.lastSync=now();await kvSet("db",DB);await kvSet("meta",META);drawAll();
-    if(!quiet)toast(`Abgeglichen mit „${FH.name}“`+(st&&(st.neu||st.akt)?`: ${st.neu} neu, ${st.akt} aktualisiert.`:"."));
+    if(!quiet)toast(`Abgeglichen mit „${FH.name}“`+(st.neu||st.akt?`: ${st.neu} neu, ${st.akt} aktualisiert.`:".")+(bad.length?` Nicht lesbar und übersprungen: ${bad.join(", ")}.`:""));
     return true;
-  }catch(e){toast("Abgleich fehlgeschlagen: "+e.message);return false}
+  }catch(e){toast(e&&(e.name==="NotFoundError"||e.name==="NotReadableError")?"Der verknüpfte Ordner wurde nicht gefunden. Wurde er verschoben oder umbenannt? Dann unter „Daten“ neu wählen.":"Abgleich fehlgeschlagen: "+e.message);return false}
 }
 async function wipe(){
   if(!await ask("Alle Athleten, Zonen und Einheiten auf diesem Gerät löschen? Die Datei in OneDrive bleibt unverändert.","Alles löschen","Abbrechen",true))return;
   if(RUN){RUN=null;ctl()}
   DB=freshDB();META={lastChange:0,lastExport:0,lastSync:0};FH=null;
-  await kvSet("db",DB);await kvSet("meta",META);await kvSet("run",null);await kvSet("fh",null);drawAll();toast("Alle Daten auf diesem Gerät wurden gelöscht.");
+  await kvSet("db",DB);await kvSet("meta",META);await kvSet("run",null);await kvSet("dir",null);drawAll();toast("Alle Daten auf diesem Gerät wurden gelöscht.");
 }
 
 /* ---------- Dialoge und Meldungen ---------- */
@@ -666,7 +702,7 @@ function drawLive(){
   const lp=RUN&&RUN.laps[RUN.laps.length-1];
   $("#clock").textContent=RUN?`Läuft ${mmss((t-RUN.start)/1000)}`+(lp?` · ${lp.label} ${mmss((t-lp.start)/1000)}`:""):"";
   $("#sl").hidden=!FH||!!RUN;
-  if(FH)$("#slt").textContent=`OneDrive-Datei „${FH.name}“`+(META.lastSync?` · zuletzt abgeglichen ${fmtDT(META.lastSync)}`:" · noch nicht abgeglichen");
+  if(FH)$("#slt").textContent=`OneDrive-Ordner „${FH.name}“`+(META.lastSync?` · zuletzt abgeglichen ${fmtDT(META.lastSync)}`:" · noch nicht abgeglichen");
 }
 function upd(el,a,t){
   const s=SEN[a.sensor],L=LV[a.id]||{},lost=!s||s.state!=="ok"||!L.last||t-L.last>3000,z=L.zone,mx=hfmax(a);
@@ -712,7 +748,7 @@ function drawData(){
 <p>${META.lastChange?`Letzte Änderung ${fmtDT(META.lastChange)}`:"Noch keine Änderungen auf diesem Gerät."}${META.lastExport?` · Letzter Export oder Abgleich ${fmtDT(META.lastExport)}`:""}</p>
 ${META.lastChange?`<p class="${dirty?"warnt":"okt"}">${dirty?"Dieses Gerät hat Änderungen, die noch nicht in OneDrive sind.":"Alles exportiert."}</p>`:""}`;
   $("#fsa").hidden=!FSA;
-  $("#lnkName").textContent=FH?`Verknüpft: ${FH.name}`+(META.lastSync?` · zuletzt abgeglichen ${fmtDT(META.lastSync)}`:""):"Noch keine Datei verknüpft.";
+  $("#lnkName").textContent=FH?`Verknüpfter Ordner: ${FH.name}`+(META.lastSync?` · zuletzt abgeglichen ${fmtDT(META.lastSync)}`:""):"Noch kein Ordner verknüpft.";
   $("#syncB").disabled=!FH;$("#shr").hidden=!canShare();
   const sa=standalone();$("#inst2").hidden=!instEv||sa;$("#ver").textContent=APPVER;
   $("#appst").textContent=sa?"HF-Live läuft als installierte App.":location.protocol==="file:"?"Du nutzt gerade die Datei-Version. Zum Installieren und für Android muss HF-Live über eine https-Adresse laufen.":instEv?"Dieses Gerät kann HF-Live als App installieren.":"Installieren über das Browser-Menü: am Android-Gerät ⋮ und „App installieren“ oder „Zum Startbildschirm hinzufügen“, am PC über das Symbol rechts in der Adressleiste.";
@@ -769,13 +805,13 @@ document.addEventListener("click",async e=>{
     case"known":return known();
     case"full":case"fsx":return full();
     case"addA":return athDlg(null);
-    case"lnkOpen":return linkFile(false);
-    case"lnkNew":return linkFile(true);
+    case"lnkOpen":return linkDir();
     case"syncB":case"syncL":return sync(false);
     case"syncD":if(await sync(false))closeDlg();return;
     case"expD":closeDlg();return exportDB();
     case"exp":return exportDB();
     case"shr":return shareDB();
+    case"shrD":closeDlg();return shareDB();
     case"impB":return $("#imp").click();
     case"wipe":return wipe();
     case"tplE":return tplDlg();
@@ -819,9 +855,11 @@ addEventListener("beforeunload",e=>{if(RUN){kvSet("run",RUN);e.preventDefault();
   if(!navigator.bluetooth)warn(window.isSecureContext?"Dieser Browser kann keine Bluetooth-Sensoren verbinden. Nutze Chrome oder Edge auf PC oder Android. Der Testsensor funktioniert trotzdem.":"Bluetooth braucht eine https-Adresse oder die direkt geöffnete Datei. Der Testsensor funktioniert trotzdem.");
   const d=await kvGet("db");if(d&&d.format==="hf-live")DB=d;
   const m=await kvGet("meta");if(m)Object.assign(META,m);
-  if(FSA){const h=await kvGet("fh");if(h)FH=h}
+  if(FSA){const h=await kvGet("dir");if(h)FH=h}
   $("#known").hidden=!(navigator.bluetooth&&navigator.bluetooth.getDevices);
   drawAll();ctl();
+  await takeShared();
+  try{if(localStorage.getItem("hf.test"))window.__hfTest={useDir:async h=>{FH=h;await kvSet("dir",h);drawAll()},sync:()=>sync(false)}}catch(e){}
   if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
   const r=await kvGet("run");if(r&&r.start&&r.parts)recover(r);
   setInterval(drawLive,1000);
