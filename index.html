@@ -224,7 +224,7 @@ legend{font-weight:700;padding:0 4px}
 <section id="v-data" class="view" hidden>
   <h2>Daten &amp; OneDrive</h2>
   <div id="dstat" class="card"></div>
-  <section class="card"><h3>Als App nutzen</h3><p id="appst"></p><button id="inst2" class="pri" hidden>Jetzt als App installieren</button><p class="mut">Version <span id="ver"></span></p></section>
+  <section class="card"><h3>Als App nutzen</h3><p id="appst"></p><button id="inst2" class="pri" hidden>Jetzt als App installieren</button><p class="mut">Version <span id="ver"></span></p><div class="row"><button id="appUpd">App aktualisieren</button></div><p class="mut">Lädt die neueste Version von GitHub. Athleten, Zonen und Einheiten bleiben erhalten.</p></section>
   <section id="fsa" class="card">
     <h3>Automatisch mit dem OneDrive-Ordner abgleichen (PC)</h3>
     <p>Wähle einmal einen Ordner in deinem OneDrive, z. B. OneDrive › HF-Live. HF-Live liest dort alle Datenbankdateien, auch Kopien, die du vom Handy geteilt hast, führt sie zusammen und speichert das Ergebnis als eine Datei zurück. OneDrive verteilt sie dann auf deine anderen Geräte. Nach jeder Einheit wird automatisch abgeglichen.</p>
@@ -265,7 +265,7 @@ const DEF_NAMES=["Regeneration","Grundlage","Tempo","Schwelle","Maximal"],DEF_PC
 const PRESETS={3:{names:["Niedrig","Mittel","Hoch"],pct:[82,87]},5:{names:DEF_NAMES,pct:DEF_PCT}};
 const STOPS=[[127,178,220],[92,192,138],[242,207,61],[242,144,58],[238,90,78]];
 const zc=(i,n)=>{if(n<2)return"rgb(127,178,220)";const t=i/(n-1)*4,k=Math.min(3,Math.floor(t)),f=t-k,a=STOPS[k],b=STOPS[k+1];return`rgb(${a.map((v,j)=>Math.round(v+(b[j]-v)*f)).join(",")})`};
-const APPVER="6 vom 09.12.2026";
+const APPVER="7 vom 09.12.2026";
 const now=()=>Date.now(),uid=p=>p+now().toString(36)+Math.random().toString(36).slice(2,6);
 const sum=a=>a.reduce((x,y)=>x+y,0),mean=a=>a.length?sum(a)/a.length:null;
 const amax=a=>a.reduce((x,y)=>y>x?y:x,-Infinity),amin=a=>a.reduce((x,y)=>y<x?y:x,Infinity);
@@ -730,7 +730,7 @@ let gridKey="",poolKey="";
 function drawLive(){
   const t=now(),list=tiles(),G=$("#grid"),k=list.map(a=>a.id).join("|");
   if(k!==gridKey){gridKey=k;G.innerHTML=list.map(a=>`<article class="tile"><h3><span class="nm"></span><button class="mini" data-tsen="${esc(a.id)}"></button></h3><div class="bpm num"></div><div class="zl"></div><div class="inf"></div><div class="hg"><canvas aria-hidden="true"></canvas><span class="hgl"></span></div><div class="tiz"></div></article>`).join("")}
-  list.forEach((a,i)=>upd(G.children[i],a,t));
+  list.forEach((a,i)=>{try{upd(G.children[i],a,t)}catch(e){console.error("Kachel",a.name,e)}});
   const free=Object.values(SEN).filter(s=>!athOf(s.key)),pk=free.map(s=>s.key).join("|")+"#"+DB.athletes.map(a=>a.id+":"+a.name+":"+(a.sensor||"")).join();
   if(pk!==poolKey){poolKey=pk;const opts=sorted().filter(a=>!a.sensor||!SEN[a.sensor]).map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("");
     $("#pool").innerHTML=free.length?`<h3>Neue Sensoren, bitte zuordnen</h3><div class="pool">${free.map(s=>`<div class="pc"><b>${esc(s.key)}</b><span class="num" data-bpm="${esc(s.key)}"></span><select data-assign="${esc(s.key)}" aria-label="Athlet zuordnen"><option value="">Athlet zuordnen …</option>${opts}<option value="+">+ neuer Athlet</option></select><button data-rm="${esc(s.key)}">Entfernen</button></div>`).join("")}</div>`:""}
@@ -756,7 +756,7 @@ function upd(el,a,t){
   q(".inf").textContent=[RUN&&L.cnt?`Ø Abschnitt ${Math.round(L.sum/L.cnt)}`:"",L.rec!=null?`Erholung −${L.rec} nach 60 s`:""].filter(Boolean).join(" · ");
   const bar=q(".tiz");if(bar.children.length!==n)bar.innerHTML=P.names.map((_,i)=>`<i style="background:${zc(i,n)}"></i>`).join("");
   [...bar.children].forEach((c,i)=>c.style.flexGrow=tz[i]);
-  if(HWIN)drawGraph(q("canvas"),q(".hgl"),a,L,P,t);
+  if(HWIN)try{drawGraph(q("canvas"),q(".hgl"),a,L,P,t)}catch(e){console.error("Verlauf",e)}
 }
 /* HF-Verlauf einer Kachel: Zonenbänder, Abschnittsmarken, Linie mit Lücken bei Signalverlust */
 const winLabel=s=>s<0?"seit Start":s>=3600?s/3600+" h":s/60+" min";
@@ -769,9 +769,12 @@ function drawGraph(cv,lab,a,L,P,t){
   let pts,t0,t1=t,txt;
   const part=RUN&&RUN.parts[a.id];
   if(HWIN<0&&part){pts=part.samples.map(s=>[RUN.start+s[0]*1000,s[1]]);t0=RUN.start;txt="seit Start"}
-  else{const w=(HWIN<0?HMAX:HWIN)*1000;t0=t-w;pts=(L.buf||[]).filter(x=>x[0]>=t0);txt=HWIN<0?"letzte 60 min (keine Einheit läuft)":"letzte "+winLabel(HWIN)}
+  else{const w=(HWIN<0?HMAX:HWIN)*1000;t0=t-w;pts=(L.buf||[]).filter(x=>x[0]>=t0);
+    /* solange noch nicht das ganze Fenster gefüllt ist, wächst die Zeitachse mit (mindestens 1 min), damit die Linie gleich gut sichtbar ist */
+    const f=pts.length?pts[0][0]:t;t0=Math.max(t0,Math.min(f,t-60000));
+    txt=t-t0<w-1500?mmss((t-t0)/1000)+" min":HWIN<0?"60 min":winLabel(HWIN)}
   if(t1-t0<30000)t1=t0+30000;
-  if(pts.length<2){lab.textContent=txt+": noch kein Verlauf";return}
+  if(pts.length<2){lab.textContent="noch kein Verlauf";return}
   let mn=Infinity,mx=-Infinity;for(const x of pts){if(x[1]<mn)mn=x[1];if(x[1]>mx)mx=x[1]}
   let lo=Math.floor((mn-5)/5)*5,hi=Math.ceil((mx+5)/5)*5;if(hi-lo<30){const m=(hi+lo)/2;lo=m-15;hi=m+15}
   const X=ms=>(ms-t0)/(t1-t0)*W,Y=b=>H-(b-lo)/(hi-lo)*H,n=P.names.length,ed=[-Infinity,...P.lim,Infinity];
@@ -785,7 +788,7 @@ function drawGraph(cv,lab,a,L,P,t){
     if(prev===null||x[0]-prev>5000)g.moveTo(X(x[0]),Y(x[1]));else g.lineTo(X(x[0]),Y(x[1]));prev=x[0]}
   g.stroke();
   const lp=pts[pts.length-1];g.fillStyle="#0e1a23";g.beginPath();g.arc(X(lp[0]),Y(lp[1]),2.6,0,Math.PI*2);g.fill();
-  lab.textContent=`${txt}: ${mn}–${mx} bpm`;
+  lab.textContent=`${mn}–${mx} bpm · ${txt}`;
 }
 function drawAth(){
   $("#alist").innerHTML=DB.athletes.length?sorted().map(a=>{const m=hfmax(a),own=DB.sports.filter(s=>normRec(zrec(a.id,s.id))).map(s=>`${s.name} (${normRec(zrec(a.id,s.id)).names.length})`);
@@ -883,6 +886,7 @@ document.addEventListener("click",async e=>{
     case"wipe":return wipe();
     case"tplE":return tplDlg();
     case"inst":case"inst2":return install();
+    case"appUpd":return appUpdate();
   }
 });
 document.addEventListener("change",e=>{
@@ -911,6 +915,25 @@ async function install(){
   if(!instEv)return toast("Installieren über das Browser-Menü: ⋮ und „App installieren“.");
   instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$("#inst").hidden=true;drawData();
 }
+/* Updates: eine neue Version wird automatisch übernommen, aber nie während einer Einheit oder bei offenem Dialog */
+let SWREG=null,UPDPEND=false;
+function applyUpdate(){if(!UPDPEND||RUN||D.open)return;UPDPEND=false;toast("Neue Version wird geladen …");setTimeout(()=>location.reload(),700)}
+function swInit(){
+  if(!("serviceWorker"in navigator)||!(location.protocol==="https:"||location.hostname==="localhost"))return;
+  const had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had){UPDPEND=true;applyUpdate()}});
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{SWREG=r}).catch(()=>{});
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&SWREG&&!RUN)SWREG.update().catch(()=>{})});
+  setInterval(applyUpdate,2000);
+}
+async function appUpdate(){
+  if(RUN)return toast("Bitte erst die laufende Einheit beenden.");
+  if(!await ask("Neueste Version von HF-Live laden? Athleten, Zonen und Einheiten bleiben erhalten.","Aktualisieren"))return;
+  try{const r=await fetch("./?v="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(r.status)}catch(e){return toast("Keine Verbindung. Aktualisieren geht nur mit Internet.")}
+  try{for(const k of await caches.keys())if(k!=="hf-live-share")await caches.delete(k)}catch(e){}
+  try{const r=SWREG||("serviceWorker"in navigator&&await navigator.serviceWorker.getRegistration());if(r)await r.update()}catch(e){}
+  location.reload();
+}
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)document.body.classList.remove("fs")});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")wake();else if(RUN)kvSet("run",RUN)});
 addEventListener("pagehide",()=>{if(RUN)kvSet("run",RUN)});
@@ -929,7 +952,7 @@ addEventListener("beforeunload",e=>{if(RUN){kvSet("run",RUN);e.preventDefault();
   drawAll();ctl();
   await takeShared();
   try{if(localStorage.getItem("hf.test"))window.__hfTest={useDir:async h=>{FH=h;await kvSet("dir",h);drawAll()},sync:()=>sync(false)}}catch(e){}
-  if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+  swInit();
   const r=await kvGet("run");if(r&&r.start&&r.parts)recover(r);
   setInterval(drawLive,1000);
   setInterval(()=>{if(RUN)kvSet("run",RUN)},10000);
