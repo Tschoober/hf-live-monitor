@@ -53,13 +53,25 @@ button:disabled{opacity:.4;cursor:default}
 #fsx{display:none}
 .sl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:10px;padding:6px 6px 6px 12px;background:var(--soft);border-radius:6px;font-size:15px}
 .chip{border:0;border-radius:99px;min-height:34px;padding:3px 12px;font-size:14px;background:var(--hot);color:#fff}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px;margin-top:12px}
+:root{--bfb:clamp(60px,9vw,92px)}
+/* Spaltenbreite wächst mit der Zahlengröße, damit dreistellige Werte immer passen */
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(220px,calc(var(--bfb)*var(--k,1)*1.9 + 28px))),1fr));gap:10px;margin-top:12px}
 .tile{--c:var(--off);background:var(--c);color:#0e1a23;border-radius:8px;padding:12px 14px 0;display:flex;flex-direction:column;min-height:196px;overflow:hidden;transition:background-color .6s}
 .tile.lost{color:var(--ink)}
 .tile.lost .bpm{opacity:.45}
 .tile h3{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:22px;margin:0}
 .tile .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bpm{font-size:clamp(60px,9vw,92px);font-weight:700;line-height:1;margin-top:6px;font-variant-numeric:tabular-nums}
+.tile{cursor:pointer}
+.tile .sn{font-size:14px;font-weight:600;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.note{background:var(--soft);border-radius:6px;padding:8px 10px}
+.chk{display:flex!important;grid-template-columns:none;align-items:center;gap:10px;font-weight:600}
+.chk input{width:22px!important;height:22px;min-height:0;flex:none;accent-color:var(--ink)}
+.pc .tech{font-size:13px;color:var(--mut)}
+.pc [data-err]{flex-basis:100%;color:var(--bad,#b3261e)}
+#rep{white-space:pre-wrap;word-break:break-word;font-size:13px;margin:8px 0}
+.help+h3,dialog h3{margin:14px 0 4px}
+.help li{margin:6px 0}
+.bpm{font-size:min(calc(var(--bfb)*var(--k,1)),52cqi);font-weight:700;line-height:1;margin-top:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .zl{font-size:17px;font-weight:600}
 .inf{font-size:14px;min-height:21px;margin:2px 0 10px}
 .tiz{display:flex;height:12px;margin:auto -14px 0;background:rgba(0,0,0,.18)}
@@ -74,16 +86,58 @@ button:disabled{opacity:.4;cursor:default}
 .empty ol{padding-left:22px;margin:8px 0}
 .fs header,.fs .ctl2,.fs #pool,.fs .sl,.fs #warn{display:none!important}
 .fs #fsx{display:inline-flex;align-items:center}
-.fs #grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
-.fs .bpm{font-size:clamp(80px,12vw,170px)}
+.fs #grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(280px,calc(var(--bfb)*var(--k,1)*1.9 + 28px))),1fr))}
+.fs{--bfb:clamp(80px,12vw,170px)}
 .fs .tile{min-height:250px}
 .fs .tile h3{font-size:28px}
 .hg{margin:0 0 8px}
 .hg canvas{display:block;width:100%;height:64px;border-radius:4px}
 .hgl{display:block;font-size:12px;line-height:1.3;margin-top:3px;opacity:.85;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #grid.nohist .hg{display:none}
+/* große Zahlen: HF-Verlauf liegt im Hintergrund der Kachel */
+.tile{position:relative;isolation:isolate;container-type:inline-size}
+.bgh #grid .hg{position:absolute;inset:0;margin:0;z-index:-1;pointer-events:none}
+.bgh #grid .hg canvas{position:absolute;inset:0;width:100%;height:100%!important;border-radius:0}
+.bgh #grid .hgl{position:absolute;right:10px;bottom:16px;max-width:70%;font-size:13px;opacity:.75;margin:0}
+.szg{display:inline-flex;align-items:center;gap:4px}
+.szg button{min-width:46px;font-weight:700;padding-left:8px;padding-right:8px}
+#szL{min-width:2.6em;text-align:center;font-size:19px;font-weight:700}
+/* Auswertungsgraph */
+dialog.wide{width:min(1100px,calc(100% - 20px))}
+.chs{margin:6px 0 4px}
+.chbar{margin-bottom:6px}
+.seg{display:inline-flex}
+.seg button{border-radius:0;margin-left:-1px}
+.seg button:first-child{border-radius:6px 0 0 6px;margin-left:0}
+.seg button:last-child{border-radius:0 6px 6px 0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chv select{width:auto;max-width:220px}
+.lgd{display:flex;flex-wrap:wrap;gap:4px 14px;margin:2px 0 6px}
+.lgd label{display:inline-flex;align-items:center;gap:6px;font-weight:600;cursor:pointer;min-height:32px}
+.lgd input{width:20px;height:20px;min-height:0;accent-color:var(--ink)}
+.lgd i,.chr i{display:inline-block;width:18px;border-top:3px solid var(--c);vertical-align:middle}
+.lgd i.dash,.chr i.dash{border-top-style:dashed}
+.chw{position:relative}
+#chC{display:block;width:100%;touch-action:pan-y;cursor:crosshair;border-radius:6px}
+#chC:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#chS{width:100%;margin:6px 0 0}
+.chr{min-height:26px;margin:6px 0 2px;display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline;font-variant-numeric:tabular-nums}
+.chr .tm{font-weight:700;font-family:"Barlow Condensed",Bahnschrift,"Arial Narrow",sans-serif;font-size:19px}
+.chr b{font-size:18px}
+.chr b,.chr>span>span{white-space:nowrap}
+.chh{font-size:13px;margin:0}
+.clist{max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:2px 10px;margin:6px 0 10px}
+.cit{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.cit:last-child{border-bottom:0}
+.cit input{width:20px;height:20px;min-height:0;accent-color:var(--ink);flex:none}
+.cit i{display:inline-block;width:18px;border-top:3px solid var(--c);flex:none}
+.tblw{overflow-x:auto}
+.tbl td .mut{font-size:13px}
+.tbl td i{display:inline-block;width:16px;border-top:3px solid var(--c);vertical-align:middle;margin-right:6px}
 .fs .hg canvas{height:110px}
 .hsel{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.hsel select{width:auto}
+.fs #title{display:none}
 .card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0;max-width:860px}
 .arow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);max-width:960px}
 .chipr{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;border:1px solid var(--line);border-radius:99px;margin:0 6px 6px 0}
@@ -138,10 +192,10 @@ legend{font-weight:700;padding:0 4px}
   dialog h2{font-size:25px}
   .lg{display:none}
   .brand{font-size:22px}
-  #grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,max(150px,calc(var(--bfb)*var(--k,1)*1.9 + 20px))),1fr));gap:8px}
   .tile{min-height:170px;padding:10px 10px 0}
   .tiz{margin:auto -10px 0}
-  .bpm{font-size:clamp(46px,14vw,64px)}
+  :root{--bfb:clamp(46px,14vw,64px)}
   .tile h3{font-size:18px}
   .zin{grid-template-columns:repeat(2,minmax(0,1fr))}
   dialog{padding:14px 12px}
@@ -176,14 +230,16 @@ legend{font-weight:700;padding:0 4px}
     <button id="lapI" disabled>Intervall</button>
     <button id="lapP" disabled>Pause</button>
     <span id="clock"></span>
+    <span class="szg" role="group" aria-label="Größe der Zahlen"><button id="szM" title="Zahlen kleiner (Taste −)" aria-label="Zahlen kleiner">A−</button><span id="szL" class="num" aria-live="polite"></span><button id="szP" title="Zahlen größer (Taste +)" aria-label="Zahlen größer">A+</button></span>
+    <label class="hsel">Verlauf <select id="hwin" aria-label="Länge des HF-Verlaufs"><option value="0">aus</option><option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option><option value="600">10 min</option><option value="1200">20 min</option><option value="1800">30 min</option><option value="3600">60 min</option><option value="-1">ganze Einheit</option></select></label>
     <button id="fsx">Vollbild beenden</button>
   </div>
   <div class="row ctl2" style="margin-top:8px">
     <button id="pair">Sensor koppeln</button>
     <button id="known" hidden>Bekannte Sensoren verbinden</button>
     <button id="test">Testsensor</button>
+    <button id="pairHelp">Hilfe zum Koppeln</button>
     <button id="full">Vollbild</button>
-    <label class="hsel">Verlauf <select id="hwin" aria-label="Länge des HF-Verlaufs"><option value="0">aus</option><option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option><option value="600">10 min</option><option value="1200">20 min</option><option value="1800">30 min</option><option value="3600">60 min</option><option value="-1">ganze Einheit</option></select></label>
   </div>
   <div id="sl" class="sl" hidden><span id="slt"></span><button id="syncL" class="mini">Jetzt abgleichen</button></div>
   <div id="pool"></div>
@@ -192,7 +248,7 @@ legend{font-weight:700;padding:0 4px}
     <ol>
       <li>Brustgurt anlegen und die Elektroden anfeuchten, Armsensor einschalten.</li>
       <li>„Sensor koppeln“ tippen und den Sensor in der Liste wählen. Für jeden weiteren Sensor wiederholen.</li>
-      <li>Den neuen Sensor einem Athleten zuordnen. Die Zuordnung bleibt gespeichert.</li>
+      <li>Den neuen Sensor einem Athleten zuordnen und ihm einen Namen geben, z. B. „Gurt 3 rot“. Name und Zuordnung bleiben gespeichert.</li>
     </ol>
     <p class="mut">Ohne Gurt ausprobieren: „Testsensor“ fügt einen simulierten Sensor hinzu. Pro Gerät sind je nach Bluetooth-Chip etwa 5–7 Sensoren gleichzeitig realistisch.</p>
   </div>
@@ -202,6 +258,9 @@ legend{font-weight:700;padding:0 4px}
 <section id="v-ath" class="view" hidden>
   <div class="row" style="justify-content:space-between;max-width:960px"><h2>Athleten</h2><button id="addA" class="pri">Athlet hinzufügen</button></div>
   <div id="alist"></div>
+  <h2>Sensoren</h2>
+  <p class="mut" style="max-width:860px">Jeder gekoppelte Sensor wird hier gemerkt. Gib ihm einen Namen, z. B. „Gurt 3 rot“, und schreib ihn am besten auch auf den Sensor. Der Name erscheint dann in der Live-Ansicht. Namen und Zuordnungen werden mit der Datenbank gespeichert und abgeglichen.</p>
+  <div id="senlist"></div>
   <h2>Standard-Zonenmodell</h2>
   <div id="tplc" class="card"></div>
   <h2>Sportarten</h2>
@@ -216,6 +275,7 @@ legend{font-weight:700;padding:0 4px}
     <select id="hA" aria-label="Athlet"></select>
     <select id="hS" aria-label="Sportart"></select>
     <select id="hT" aria-label="Zeitraum"><option value="">Gesamter Zeitraum</option><option value="30">Letzte 30 Tage</option><option value="90">Letzte 90 Tage</option><option value="365">Letztes Jahr</option></select>
+    <button id="cmpB">Einheiten vergleichen</button>
   </div>
   <p class="mut">Wähle einen Athleten, um seine Kennzahlen und die Belastung pro Woche zu sehen.</p>
   <div id="hlist"></div>
@@ -265,7 +325,7 @@ const DEF_NAMES=["Regeneration","Grundlage","Tempo","Schwelle","Maximal"],DEF_PC
 const PRESETS={3:{names:["Niedrig","Mittel","Hoch"],pct:[82,87]},5:{names:DEF_NAMES,pct:DEF_PCT}};
 const STOPS=[[127,178,220],[92,192,138],[242,207,61],[242,144,58],[238,90,78]];
 const zc=(i,n)=>{if(n<2)return"rgb(127,178,220)";const t=i/(n-1)*4,k=Math.min(3,Math.floor(t)),f=t-k,a=STOPS[k],b=STOPS[k+1];return`rgb(${a.map((v,j)=>Math.round(v+(b[j]-v)*f)).join(",")})`};
-const APPVER="7 vom 09.12.2026";
+const APPVER="11 vom 10.12.2026";
 const now=()=>Date.now(),uid=p=>p+now().toString(36)+Math.random().toString(36).slice(2,6);
 const sum=a=>a.reduce((x,y)=>x+y,0),mean=a=>a.length?sum(a)/a.length:null;
 const amax=a=>a.reduce((x,y)=>y>x?y:x,-Infinity),amin=a=>a.reduce((x,y)=>y<x?y:x,Infinity);
@@ -283,11 +343,24 @@ const kvGet=k=>new Promise(r=>{if(!idb)return r(undefined);try{const q=idb.trans
 const kvSet=(k,v)=>new Promise(r=>{if(!idb)return r(false);try{const t=idb.transaction("kv","readwrite");t.objectStore("kv").put(v,k);t.oncomplete=()=>r(true);t.onerror=t.onabort=()=>r(false)}catch(e){r(false)}});
 
 /* ---------- Datenbank ---------- */
-const freshDB=()=>({format:"hf-live",version:1,updatedAt:0,athletes:[],sports:["Laufen","Rad","Schwimmen","Ergo"].map((name,i)=>({id:"s"+(i+1),name,updatedAt:1})),template:{names:DEF_NAMES.slice(),pct:DEF_PCT.slice(),updatedAt:1},zones:{},sessions:[],deleted:{}});
+const freshDB=()=>({format:"hf-live",version:1,updatedAt:0,athletes:[],sports:["Laufen","Rad","Schwimmen","Ergo"].map((name,i)=>({id:"s"+(i+1),name,updatedAt:1})),template:{names:DEF_NAMES.slice(),pct:DEF_PCT.slice(),updatedAt:1},zones:{},sessions:[],sensors:[],deleted:{}});
 let DB=freshDB(),META={lastChange:0,lastExport:0,lastSync:0},FH=null,RUN=null,testN=0,warnedSave=false;
 const SEN={},LV={};
 const HMAX=3600;   /* Sekunden Verlauf, die je Sportler im Speicher bleiben */
 let HWIN=300;try{const v=localStorage.getItem("hf.hwin");if(v!==null&&!isNaN(+v))HWIN=+v}catch(e){}
+/* Zahlengröße: 6 Stufen; ab Stufe 4 liegt der HF-Verlauf im Hintergrund der Kachel */
+const KS=[.75,1,1.35,1.8,2.4,3.1],BGH=3;
+let SZ=1;try{const v=localStorage.getItem("hf.sz");if(v!==null&&+v>=0&&+v<KS.length)SZ=Math.round(+v)}catch(e){}
+function applySz(){
+  document.body.style.setProperty("--k",KS[SZ]);document.body.classList.toggle("bgh",SZ>=BGH);
+  const l=$("#szL");if(l)l.textContent=`${SZ+1}/${KS.length}`;
+  if($("#szM"))$("#szM").disabled=SZ===0;if($("#szP"))$("#szP").disabled=SZ===KS.length-1;
+}
+function setSz(d){
+  const n=Math.max(0,Math.min(KS.length-1,SZ+d));if(n===SZ)return;SZ=n;
+  try{localStorage.setItem("hf.sz",String(SZ))}catch(e){}
+  applySz();drawLive();toast(`Zahlengröße ${SZ+1} von ${KS.length}`+(SZ>=BGH&&HWIN?" · HF-Verlauf im Hintergrund":""));
+}
 async function save(){DB.updatedAt=META.lastChange=now();const ok=await kvSet("db",DB);await kvSet("meta",META);if(!ok&&!warnedSave){warnedSave=true;warn("Speichern im Browser hat nicht geklappt. Bitte die Datenbank jetzt exportieren.")}status()}
 const ath=id=>DB.athletes.find(a=>a.id===id),spo=id=>DB.sports.find(s=>s.id===id);
 const sorted=()=>[...DB.athletes].sort((a,b)=>a.name.localeCompare(b.name,"de"));
@@ -304,6 +377,10 @@ const pz=p=>p.zones||{names:DEF_NAMES.slice(0,(p.limits||[]).length+1),lim:p.lim
 const checkZ=(z,lo,hi)=>{const lim=z.lim.map(v=>Math.round(+v));if(lim.length!==z.names.length-1||lim.some(v=>!(v>=lo&&v<=hi))||lim.some((v,i)=>i&&v<=lim[i-1]))return null;return{names:z.names.map((n,i)=>String(n).trim().slice(0,24)||`Zone ${i+1}`),lim}};
 const zoneOf=(b,l)=>l.filter(x=>b>x).length;
 const athOf=k=>DB.athletes.find(a=>a.sensor===k);
+/* gemerkte Sensoren: Schlüssel = Bluetooth-Name des Geräts (auf PC und Handy gleich), dazu ein frei wählbarer Name */
+const senRec=k=>(DB.sensors||[]).find(x=>x.key===k);
+const sname=k=>{const r=k&&senRec(k);return r&&r.name?r.name:k||""};
+const lv=id=>LV[id]||(LV[id]={tiz:null,sum:0,cnt:0,lastT:0,rec:null,pauseAt:0});
 const tomb=id=>{DB.deleted[id]=now()};
 
 function parseDB(text){
@@ -315,6 +392,7 @@ function parseDB(text){
   d.sessions=d.sessions.filter(e=>e&&e.id!=null&&num(e.start)&&num(e.end)&&Array.isArray(e.participants)&&Array.isArray(e.laps))
     .map(e=>({...e,participants:e.participants.filter(q=>q&&str(q.name)&&Array.isArray(q.samples)&&q.samples.length>=2&&q.summary&&Array.isArray(q.summary.tiz)&&Array.isArray(q.summary.laps))}));
   if(!d.zones||typeof d.zones!=="object")d.zones={};
+  d.sensors=Array.isArray(d.sensors)?d.sensors.filter(x=>x&&str(x.id)&&str(x.key)).map(x=>({id:x.id,key:x.key,name:str(x.name)?x.name.slice(0,30):"",updatedAt:num(x.updatedAt)?x.updatedAt:0})):[];
   if(!d.deleted||typeof d.deleted!=="object")d.deleted={};
   if(d.template&&!(Array.isArray(d.template.names)&&Array.isArray(d.template.pct)))delete d.template;
   if(!d.sports.length)d.sports=freshDB().sports;
@@ -332,7 +410,7 @@ function mergeInto(base,inc){
     for(const x of a)if(!seen.has(x.id)&&!((+del[x.id]||0)>=(+x.updatedAt||0)))st.lokal++;
     return[...m.values()].filter(x=>!((+del[x.id]||0)>=(+x.updatedAt||0)));
   };
-  base.athletes=merge(base.athletes,inc.athletes);base.sports=merge(base.sports,inc.sports);base.sessions=merge(base.sessions,inc.sessions);
+  base.athletes=merge(base.athletes,inc.athletes);base.sports=merge(base.sports,inc.sports);base.sessions=merge(base.sessions,inc.sessions);base.sensors=merge(base.sensors||[],inc.sensors||[]);
   for(const[k,z]of Object.entries(inc.zones)){const o=base.zones[k];if(!o){base.zones[k]=z;st.neu++}else if((+z.updatedAt||0)>(+o.updatedAt||0)){base.zones[k]=z;st.akt++}else if((+o.updatedAt||0)>(+z.updatedAt||0))st.lokal++}
   for(const k of Object.keys(base.zones))if(!(k in inc.zones))st.lokal++;
   const bt=base.template,it=inc.template,tb=bt?+bt.updatedAt||0:0,ti=it?+it.updatedAt||0:0;
@@ -346,14 +424,16 @@ function feed(s,bpm){
   if(!(bpm>=25&&bpm<=250))return;
   const t=now();s.bpm=bpm;s.last=t;s.state="ok";
   const a=athOf(s.key);if(!a)return;
-  const L=LV[a.id]||(LV[a.id]={tiz:null,sum:0,cnt:0,lastT:0,rec:null,pauseAt:0});
+  const L=lv(a.id);
   const p=RUN&&(RUN.parts[a.id]||(RUN.parts[a.id]={athleteId:a.id,name:a.name,zones:JSON.parse(JSON.stringify(prof(a.id,RUN.sportId))),samples:[],lastRec:0}));
   if(p&&!p.zones)p.zones=pz(p);
   L.prof=p?p.zones:prof(a.id,$("#sport").value);
   const n=L.prof.names.length;if(!L.tiz||L.tiz.length!==n)L.tiz=new Array(n).fill(0);
   L.bpm=bpm;L.last=t;L.zone=zoneOf(bpm,L.prof.lim);
   if(!L.buf)L.buf=[];
-  if(!L.buf.length||t-L.buf[L.buf.length-1][0]>=950){L.buf.push([t,bpm]);if(L.buf.length>HMAX+60)L.buf.splice(0,L.buf.length-HMAX)}
+  if(!L.buf.length||t-L.buf[L.buf.length-1][0]>=950){L.buf.push([t,bpm]);
+    /* nach Zeit kürzen (nicht nach Anzahl), damit „1 h“ immer volle 60 min zeigt */
+    if(t-L.buf[0][0]>(HMAX+120)*1000){const i=L.buf.findIndex(x=>t-x[0]<=(HMAX+30)*1000);L.buf.splice(0,i)}}
   if(!p||t-p.lastRec<950)return;
   if(L.lastT)L.tiz[L.zone]+=Math.min((t-L.lastT)/1000,5);
   L.lastT=p.lastRec=t;L.sum+=bpm;L.cnt++;
@@ -361,28 +441,85 @@ function feed(s,bpm){
 }
 function onHR(s,v){const f=v.getUint8(0);feed(s,f&1?v.getUint16(1,true):v.getUint8(1))}
 async function pair(){
-  if(!navigator.bluetooth)return toast(window.isSecureContext?"Dieser Browser kann keine Bluetooth-Sensoren verbinden. Bitte Chrome oder Edge auf PC oder Android nutzen.":"Bluetooth braucht eine https-Adresse oder die direkt geöffnete Datei.");
+  if(!navigator.bluetooth)return pairHelp(window.isSecureContext?"Dieser Browser kann keine Bluetooth-Sensoren verbinden. Bitte Chrome oder Edge nutzen.":"Bluetooth braucht eine https-Adresse.");
   let d;
   try{d=await navigator.bluetooth.requestDevice({filters:[{services:["heart_rate"]}],optionalServices:["battery_service"]})}
-  catch(e){if(e.name!=="NotFoundError")toast(e.name==="SecurityError"?"Bluetooth ist in dieser Ansicht gesperrt. Öffne die Datei direkt in Chrome.":"Kopplung nicht möglich: "+e.message);return}
+  catch(e){
+    if(e.name==="NotFoundError"){
+      if(!(await btOn()))return pairHelp("Dieses Gerät meldet: Bluetooth ist ausgeschaltet oder nicht vorhanden.");
+      if(!Object.values(SEN).some(s=>!s.test&&s.state==="ok"))return pairHelp("Es wurde kein Sensor gewählt. Falls dein Sensor in der Liste fehlte, helfen diese Punkte:");
+      return toast("Kein Sensor gewählt.");
+    }
+    return pairHelp(e.name==="SecurityError"?"Bluetooth ist in dieser Ansicht gesperrt.":"Kopplung nicht möglich: "+e.message);
+  }
   attach(d);
+}
+/* meldet false nur, wenn der Browser sicher weiß, dass Bluetooth aus oder nicht vorhanden ist */
+async function btOn(){try{if(navigator.bluetooth&&navigator.bluetooth.getAvailability)return await navigator.bluetooth.getAvailability()}catch(e){}return true}
+async function pairHelp(reason){
+  const bad=Object.values(SEN).filter(s=>!s.test&&s.err&&s.state!=="ok");
+  dlg(`<h2>Hilfe zum Koppeln</h2>${reason?`<p class="note">${esc(reason)}</p>`:""}<p class="mut" id="btst"></p>
+${bad.length?`<p class="note"><b>Letzte Fehlermeldung</b><br>${bad.map(s=>`${esc(sname(s.key))}: ${esc(s.err)}`).join("<br>")}</p>`:""}
+<h3>Sensor wird gefunden, verbindet aber nicht</h3>
+<ol class="help">
+<li><b>Handy und andere Apps trennen.</b> HF-Live auf dem Handy ganz schließen (aus den zuletzt genutzten Apps wischen) oder dort Bluetooth ausschalten. Dasselbe gilt für Uhren und Trainings-Apps.</li>
+<li><b>Sensor einmal in Windows koppeln.</b> Unter Windows klappt die Verbindung manchmal erst danach: Einstellungen → „Bluetooth und Geräte“ → „Gerät hinzufügen“ → „Bluetooth“ → Sensor wählen. Danach in HF-Live erneut „Sensor koppeln“.</li>
+<li><b>Windows-Datenschutz prüfen:</b> Einstellungen → „Datenschutz und Sicherheit“ → „Funkempfang“: Zugriff für Apps erlauben.</li>
+<li><b>Neu starten:</b> Chrome ganz schließen und neu öffnen. Hilft das nicht, Bluetooth am PC aus- und wieder einschalten.</li>
+</ol>
+<h3>Sensor taucht in der Liste nicht auf</h3>
+<ol class="help">
+<li><b>Sensor nur mit einem Gerät verbinden.</b> Viele Gurte senden per Bluetooth nur an ein Gerät gleichzeitig. Ist der Sensor noch mit dem Handy, einer Uhr oder einer Trainings-App verbunden, taucht er am PC nicht auf. Dort die App schließen oder Bluetooth ausschalten.</li>
+<li><b>Gurt anfeuchten und anlegen.</b> Viele Brustgurte senden erst mit Hautkontakt, Armsensoren erst nach dem Einschalten.</li>
+<li><b>Bluetooth am PC einschalten:</b> Windows-Einstellungen → „Bluetooth und Geräte“. Nötig ist Bluetooth Low Energy (ab Bluetooth 4.0). Sehr alten PCs fehlt das, dann hilft ein Bluetooth-USB-Stick ab Version 4.0.</li>
+<li><b>Chrome oder Edge verwenden</b>, unter Windows 10 (ab Version 1703) oder Windows 11. Firefox kann kein Bluetooth im Browser.</li>
+</ol>
+<pre id="rep" class="note" hidden></pre>
+<div class="row end"><button id="copyRep">Fehlerbericht kopieren</button><button data-close>Schließen</button><button class="pri" id="pairAgain">Erneut koppeln</button></div>`);
+  const on=navigator.bluetooth?await btOn():false;
+  const el=$("#btst");if(el)el.textContent="Bluetooth an diesem Gerät: "+(!navigator.bluetooth?"im Browser nicht verfügbar":on?"bereit":"aus oder nicht vorhanden");
+}
+/* Fehlerbericht: alles, was zur Fehlersuche nötig ist, zum Weitergeben */
+async function copyReport(){
+  const on=navigator.bluetooth?await btOn():false;
+  const txt=[`HF-Live Version ${APPVER}`,navigator.userAgent,`Bluetooth: ${!navigator.bluetooth?"im Browser nicht verfügbar":on?"bereit":"aus oder nicht vorhanden"}`,
+    ...Object.values(SEN).filter(s=>!s.test).map(s=>`${s.key}: ${sstat(s.key)}, Fehlversuche ${s.fail||0}${s.err?`, Fehler: ${s.err}`:""}`)].join("\n");
+  const pre=$("#rep");if(pre){pre.textContent=txt;pre.hidden=false}
+  try{await navigator.clipboard.writeText(txt);toast("Fehlerbericht kopiert. Du kannst ihn jetzt einfügen und weitergeben.")}
+  catch(e){toast("Kopieren nicht möglich. Bitte den Text im Fenster markieren oder ein Bildschirmfoto machen.")}
 }
 function attach(d){
   for(const s of Object.values(SEN))if(s.device&&s.device.id===d.id){if(s.state!=="ok")connect(s);return}
   let key=d.name||"Sensor";if(SEN[key])key+=" #"+String(d.id).slice(-4);
-  const s=SEN[key]={key,device:d,state:"verbinde",stop:false};
-  d.addEventListener("gattserverdisconnected",()=>{if(s.stop)return;s.state="getrennt";setTimeout(()=>connect(s),2000)});
+  const s=SEN[key]={key,device:d,state:"verbinde",stop:false,fail:0};
+  if(remember(key))save();
+  d.addEventListener("gattserverdisconnected",()=>{if(s.stop||s.state!=="ok")return;s.state="getrennt";setTimeout(()=>connect(s),2000)});
   connect(s);drawLive();
 }
+/* Bluetooth-Schritte mit Zeitlimit: unter Windows bleibt ein Schritt manchmal einfach hängen */
+const tmo=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>{const e=new Error(`keine Antwort nach ${ms/1000} s`);e.name="Zeitüberschreitung";no(e)},ms))]);
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
 async function connect(s){
-  if(s.stop||s.busy)return;s.busy=true;s.state="verbinde";
+  if(s.stop||s.busy)return;s.busy=true;s.state="verbinde";let step="Verbinden";
   try{
-    const g=await s.device.gatt.connect();
-    const c=await(await g.getPrimaryService("heart_rate")).getCharacteristic("heart_rate_measurement");
+    const gt=s.device.gatt;let g=await tmo(gt.connect(),20000),hs=null;
+    /* Dienstsuche: Windows braucht nach dem Verbinden manchmal einen Moment, deshalb bis zu 3 Versuche */
+    for(let i=0;!hs;i++){
+      step="Herzfrequenz-Dienst suchen";
+      try{hs=await tmo(g.getPrimaryService("heart_rate"),12000)}
+      catch(e){if(i>=2||s.stop)throw e;await pause(1500);if(!gt.connected){step="Erneut verbinden";g=await tmo(gt.connect(),20000)}}
+    }
+    step="Messwert-Kanal öffnen";const c=await tmo(hs.getCharacteristic("heart_rate_measurement"),12000);
     if(!c._hf){c._hf=1;c.addEventListener("characteristicvaluechanged",e=>onHR(s,e.target.value))}
-    await c.startNotifications();s.state="ok";s.last=now();
-    try{const b=await(await g.getPrimaryService("battery_service")).getCharacteristic("battery_level");s.battery=(await b.readValue()).getUint8(0)}catch(e){}
-  }catch(e){s.state="getrennt";if(!s.stop)setTimeout(()=>connect(s),5000)}
+    step="Messwerte einschalten";await tmo(c.startNotifications(),12000);
+    s.state="ok";s.last=now();s.fail=0;s.err="";
+    try{const b=await tmo((await tmo(g.getPrimaryService("battery_service"),5000)).getCharacteristic("battery_level"),5000);s.battery=(await tmo(b.readValue(),5000)).getUint8(0)}catch(e){}
+  }catch(e){
+    s.state="getrennt";s.fail=(s.fail||0)+1;s.err=`${step}: ${e&&e.name&&e.name!=="Error"?e.name+" – ":""}${e&&e.message||e}`;
+    try{s.device.gatt.disconnect()}catch(x){}   /* halb offene Verbindung sauber schließen, sonst scheitert der nächste Versuch */
+    if(s.fail===3)toast(`„${sname(s.key)}“ verbindet nicht (${step}). Tipps unter „Hilfe zum Koppeln“.`);
+    if(!s.stop)setTimeout(()=>connect(s),s.fail<3?4000:8000);
+  }
   finally{s.busy=false}
 }
 async function known(){
@@ -394,6 +531,103 @@ function addTest(){
   const key="Testsensor "+(++testN),s=SEN[key]={key,test:true,state:"ok",v:95+Math.random()*30,ph:Math.random()*6,t:0,battery:100};
   s.timer=setInterval(()=>{s.t++;const tgt=128+40*Math.sin(s.t/45+s.ph);s.v+=(tgt-s.v)*.12+(Math.random()-.5)*3;feed(s,Math.round(s.v))},1000);
   drawLive();toast(key+" hinzugefügt. Ordne ihn unten einem Athleten zu.");
+}
+function remember(k){if(!k||senRec(k))return false;DB.sensors.push({id:"s:"+k,key:k,name:"",updatedAt:now()});return true}
+async function setSenName(k,name){
+  name=String(name||"").trim().slice(0,30);let r=senRec(k);
+  if(!r){if(!name)return;remember(k);r=senRec(k)}
+  if(r.name===name)return;r.name=name;r.updatedAt=now();await save();
+}
+async function forgetSensor(k){
+  const r=senRec(k),o=athOf(k);
+  if(RUN&&o&&RUN.parts[o.id])return toast(`„${sname(k)}“ ist in der laufenden Einheit ${o.name} zugeordnet. Bitte erst die Einheit beenden.`);
+  if(!await ask(`„${sname(k)}“ vergessen? Name${o?` und Zuordnung zu ${o.name}`:""} werden gelöscht. Du kannst den Sensor später neu koppeln.`,"Vergessen","Abbrechen",true))return;
+  if(r){DB.sensors=DB.sensors.filter(x=>x!==r);tomb(r.id)}
+  if(o){o.sensor=null;o.updatedAt=now()}
+  await save();drawAll();
+}
+const sstat=k=>{const s=SEN[k];return!s?"nicht verbunden":s.state==="ok"?"verbunden":s.state==="verbinde"?"verbindet …":s.fail>=3?"keine Verbindung":"getrennt"};
+/* Plan für eine geänderte Zuordnung: wer trägt danach welchen Sensor? Ist der gewählte Partner schon belegt, wird getauscht. */
+function zuPlan(A0,S0,A1,S1){
+  const set=new Map(),own=k=>{const a=athOf(k);return a?a.id:""},nm=id=>ath(id).name,q=k=>`„${sname(k)}“`;
+  let swap=null,txt="";
+  if(A1===A0&&S1===S0)return{set,swap,txt};
+  if(A0&&S0&&S1===S0&&A1!==A0){
+    if(!A1){set.set(A0,null);txt=`${q(S0)} ist danach keinem Athleten zugeordnet.`}
+    else{const S2=ath(A1).sensor||null;set.set(A1,S0);set.set(A0,S2);swap=[A0,A1];
+      txt=S2?`${nm(A1)} hatte bisher ${q(S2)}. Die Sensoren werden getauscht: ${nm(A0)} bekommt ${q(S2)}.`:`${q(S0)} geht an ${nm(A1)}. ${nm(A0)} hat danach keinen Sensor.`}
+  }else if(A0&&A1===A0&&S1!==S0){
+    if(!S1){set.set(A0,null);txt=`${nm(A0)} hat danach keinen Sensor.`}
+    else{const C=own(S1);set.set(A0,S1);
+      if(C&&C!==A0){set.set(C,S0||null);swap=[A0,C];txt=`${q(S1)} war bisher ${nm(C)} zugeordnet. `+(S0?`Die Sensoren werden getauscht: ${nm(C)} bekommt ${q(S0)}.`:`${nm(C)} hat danach keinen Sensor.`)}
+      else if(S0)txt=`${q(S0)} wird frei.`}
+  }else{
+    if(S1){const C=own(S1);if(C&&C!==A1){set.set(C,null);txt+=`${q(S1)} wird ${nm(C)} weggenommen. `}}
+    if(A1){const old=ath(A1).sensor;set.set(A1,S1||null);if(old&&old!==S1)txt+=`${nm(A1)} trug bisher ${q(old)}, dieser wird frei.`}
+  }
+  return{set,swap,txt:txt.trim()};
+}
+const hasData=id=>!!((RUN&&RUN.parts[id]&&RUN.parts[id].samples.length)||(LV[id]&&LV[id].buf&&LV[id].buf.length));
+async function zuApply(pl,move){
+  const given=new Set([...pl.set.values()].filter(Boolean));
+  for(const a of DB.athletes)if(!pl.set.has(a.id)&&given.has(a.sensor)){a.sensor=null;a.updatedAt=now()}
+  for(const[id,k]of pl.set){const a=ath(id);if(a&&(a.sensor||null)!==k){a.sensor=k;a.updatedAt=now()}}
+  if(move&&pl.swap)swapData(...pl.swap);
+  await save();
+}
+/* Gurte vertauscht: bisherige Messwerte (Verlauf und laufende Einheit) zwischen zwei Athleten tauschen */
+function swapData(x,y){
+  const lx=lv(x),ly=lv(y),b=lx.buf;lx.buf=ly.buf||[];ly.buf=b||[];
+  if(!RUN)return;
+  const Pt=RUN.parts,sx=Pt[x]?Pt[x].samples:[],sy=Pt[y]?Pt[y].samples:[];
+  if(!sx.length&&!sy.length)return;
+  const mk=id=>Pt[id]||(Pt[id]={athleteId:id,name:ath(id).name,zones:JSON.parse(JSON.stringify(prof(id,RUN.sportId))),samples:[],lastRec:0});
+  const px=mk(x),py=mk(y),r=px.lastRec;px.samples=sy;py.samples=sx;px.lastRec=py.lastRec;py.lastRec=r;
+  for(const id of[x,y]){if(!Pt[id].samples.length)delete Pt[id];relive(id)}
+  kvSet("run",RUN);
+}
+/* Live-Kennzahlen eines Athleten aus den Messwerten der laufenden Einheit neu berechnen */
+function relive(id){
+  const L=lv(id),p=RUN&&RUN.parts[id];L.sum=0;L.cnt=0;L.rec=null;L.lastT=0;L.tiz=null;
+  if(!p)return;
+  const Z=pz(p),sm=p.samples,lp=RUN.laps[RUN.laps.length-1],from=lp?(lp.start-RUN.start)/1000:-1;
+  L.prof=Z;L.tiz=new Array(Z.names.length).fill(0);
+  for(let i=0;i<sm.length;i++){if(i)L.tiz[zoneOf(sm[i][1],Z.lim)]+=Math.min(sm[i][0]-sm[i-1][0],5);if(sm[i][0]>=from){L.sum+=sm[i][1];L.cnt++}}
+  if(sm.length)L.lastT=RUN.start+sm[sm.length-1][0]*1000;
+}
+/* Dialog: Athlet und Sensor ansehen und ändern, auch während einer Einheit */
+function zuDlg(aid,key){
+  const a0=aid?ath(aid):key?athOf(key):null,A0=a0?a0.id:"",S0=aid?(a0&&a0.sensor)||"":key||"";
+  const keys=[...new Set([S0,...Object.keys(SEN),...DB.sensors.map(r=>r.key)].filter(Boolean))]
+    .sort((p,q)=>(SEN[q]&&SEN[q].state==="ok")-(SEN[p]&&SEN[p].state==="ok")||sname(p).localeCompare(sname(q),"de"));
+  const lab=k=>{const o=athOf(k);return sname(k)+(senRec(k)&&senRec(k).name?` (${k})`:"")+` · ${sstat(k)}`+(o?` · ${o.name}`:"")};
+  dlg(`<h2>Zuordnung</h2><p class="mut">Bisher: ${a0?esc(a0.name):"kein Athlet"} mit ${S0?`„${esc(sname(S0))}“`:"keinem Sensor"}</p><div class="frm">
+<label>Athlet<select id="zA"><option value="">– kein Athlet –</option>${sorted().map(a=>`<option value="${esc(a.id)}"${a.id===A0?" selected":""}>${esc(a.name)}</option>`).join("")}<option value="+">+ neuer Athlet …</option></select></label>
+<label>Sensor<select id="zS"><option value="">– kein Sensor –</option>${keys.map(k=>`<option value="${esc(k)}"${k===S0?" selected":""}>${esc(lab(k))}</option>`).join("")}</select></label>
+<label>Name des Sensors<input id="zN" maxlength="30" autocomplete="off"></label>
+<p class="mut" id="zI"></p><p class="note" id="zH" hidden></p>
+<label class="chk" id="zM" hidden><input type="checkbox" checked><span></span></label>
+</div>
+<div class="row end">${S0&&SEN[S0]?`<button data-rm="${esc(S0)}">Sensor trennen</button>`:""}<button data-close>Abbrechen</button><button class="pri" id="zOk">Speichern</button></div>`);
+  const ref=()=>{
+    const A1=$("#zA").value,S1=$("#zS").value,N=$("#zN"),s=SEN[S1];
+    N.disabled=!S1;N.placeholder=S1?"z. B. Gurt 3 rot":"erst einen Sensor wählen";
+    if(N.dataset.k!==S1){N.dataset.k=S1;N.value=(senRec(S1)||{}).name||""}
+    $("#zI").textContent=S1?`Gerät: ${S1} · ${sstat(S1)}`+(s&&s.battery!=null?` · Akku ${s.battery} %`:"")+(s&&s.state!=="ok"&&s.err?` · Fehler: ${s.err}`:""):"";
+    if(A1==="+")return;
+    const pl=zuPlan(A0,S0,A1,S1);$("#zH").textContent=pl.txt;$("#zH").hidden=!pl.txt;
+    const mv=!!pl.swap&&(hasData(pl.swap[0])||hasData(pl.swap[1]));$("#zM").hidden=!mv;
+    $("#zM span").textContent=RUN?"Bisher aufgezeichnete Werte dieser Einheit mit umziehen (wenn Gurte vertauscht waren)":"Bisherigen HF-Verlauf mit umziehen (wenn Gurte vertauscht waren)";
+  };
+  $("#zA").onchange=()=>{if($("#zA").value==="+"){closeDlg();return athDlg(null,$("#zS").value||S0)}ref()};
+  $("#zS").onchange=ref;ref();
+  $("#zOk").onclick=async()=>{
+    const A1=$("#zA").value,S1=$("#zS").value;
+    if(S1)await setSenName(S1,$("#zN").value);
+    const pl=zuPlan(A0,S0,A1,S1);
+    await zuApply(pl,!$("#zM").hidden&&$("#zM input").checked);
+    closeDlg();drawAll();toast("Gespeichert.");
+  };
 }
 async function assign(aid,k){
   const a=ath(aid);if(!a)return;
@@ -547,7 +781,7 @@ async function wipe(){
 }
 
 /* ---------- Dialoge und Meldungen ---------- */
-function dlg(h){D.onclose=null;D.innerHTML=h;if(!D.open)D.showModal()}
+function dlg(h){D.onclose=null;D.classList.remove("wide");D.innerHTML=h;if(!D.open)D.showModal()}
 function closeDlg(){if(D.open)D.close()}
 function ask(text,yes,no,danger){
   return new Promise(res=>{
@@ -560,13 +794,13 @@ let tT;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clea
 function warn(m){const w=$("#warn");w.hidden=false;w.insertAdjacentHTML("beforeend",`<p>${esc(m)}</p>`)}
 function athDlg(id,pre){
   const a=id?ath(id):{name:"",birthYear:"",restHr:"",maxHr:"",sensor:pre||""};if(!a)return;
-  const opts=[...new Set([a.sensor,...Object.keys(SEN)].filter(Boolean))];
+  const opts=[...new Set([a.sensor,...Object.keys(SEN),...DB.sensors.map(r=>r.key)].filter(Boolean))];
   dlg(`<h2>${id?"Athlet bearbeiten":"Neuer Athlet"}</h2><form id="af" class="frm">
 <label>Name<input name="name" required value="${esc(a.name)}" autocomplete="off"></label>
 <label>Geburtsjahr<input name="birthYear" type="number" inputmode="numeric" min="1920" max="${new Date().getFullYear()}" value="${esc(a.birthYear)}"></label>
 <label>Ruhepuls in bpm<input name="restHr" type="number" inputmode="numeric" min="30" max="120" value="${esc(a.restHr)}"></label>
 <label>HFmax in bpm, falls bekannt<input name="maxHr" type="number" inputmode="numeric" min="100" max="240" value="${esc(a.maxHr)}"></label>
-<label>Sensor<select name="sensor"><option value="">kein Sensor</option>${opts.map(k=>`<option value="${esc(k)}"${k===a.sensor?" selected":""}>${esc(k)}</option>`).join("")}</select></label>
+<label>Sensor<select name="sensor"><option value="">kein Sensor</option>${opts.map(k=>`<option value="${esc(k)}"${k===a.sensor?" selected":""}>${esc(sname(k)+(sname(k)!==k?` (${k})`:""))}</option>`).join("")}</select></label>
 <p class="mut">Geburtsjahr, Ruhepuls und HFmax sind freiwillig. Sie ergeben die Startwerte für die Zonen, solange du keine eigenen festlegst.</p>
 <div class="row end"><button class="pri">Speichern</button><button type="button" data-close>Abbrechen</button></div></form>`);
   $("#af").onsubmit=async ev=>{
@@ -583,11 +817,6 @@ async function delAth(id){
   if(RUN&&RUN.parts[id])return toast(`„${a.name}“ nimmt an der laufenden Einheit teil. Bitte erst die Einheit beenden.`);
   if(!await ask(`„${a.name}“ löschen? Gespeicherte Einheiten bleiben im Verlauf erhalten.`,"Löschen","Abbrechen",true))return;
   DB.athletes=DB.athletes.filter(x=>x.id!==id);tomb(id);await save();drawAll();
-}
-function senDlg(aid){
-  const a=ath(aid);if(!a)return;const s=SEN[a.sensor];
-  dlg(`<h2>${esc(a.name)}</h2><p>Sensor: <b>${esc(a.sensor||"keiner")}</b>${s?` · ${s.state==="ok"?"verbunden":s.state==="verbinde"?"verbindet …":"getrennt"}${s.battery!=null?` · Akku ${s.battery} %`:""}`:" · nicht verbunden"}</p>
-<div class="row end"><button data-unassign="${esc(aid)}">Zuordnung lösen</button>${s?`<button data-rm="${esc(a.sensor)}">Sensor trennen</button>`:""}<button class="pri" data-close>Schließen</button></div>`);
 }
 /* Zonen-Editor: Anzahl (2–10), Namen und Grenzen frei wählbar */
 let ZE=null;
@@ -683,26 +912,243 @@ function recover(r){
 }
 
 /* ---------- Auswertung einer Einheit ---------- */
+const hrrT=v=>v>=0?"−"+v:"+"+(-v);
 const zbar=(t,names)=>{const n=t.length;return`<div class="zbar">${t.map((v,i)=>`<i style="flex-grow:${v};background:${zc(i,n)}"></i>`).join("")}</div>`+(names?`<div class="zleg">${t.map((v,i)=>`<span><i style="background:${zc(i,n)}"></i>${esc(names[i]||"Zone "+(i+1))} ${mmss(v)}</span>`).join("")}</div>`:"")};
-function curve(p,e){
-  const sm=p.samples,s=p.summary,z=pz(p),l=z.lim,n=z.names.length;if(sm.length<2||!l.length)return"";
-  const T=sm[sm.length-1][0]||1,lo=Math.min(s.min,l[0])-8,hi=Math.max(s.max,l[l.length-1])+8,Y=v=>(hi-v)/(hi-lo)*140,X=v=>(v/T*600).toFixed(1);
-  const st=Math.max(1,Math.floor(sm.length/600)),pts=sm.filter((_,i)=>i%st===0).map(x=>X(x[0])+","+Y(x[1]).toFixed(1)).join(" ");
-  const ed=[lo,...l,hi];
-  const bands=z.names.map((_,i)=>{const a=Math.max(ed[i],lo),b=Math.min(ed[i+1],hi);return b>a?`<rect x="0" y="${Y(b).toFixed(1)}" width="600" height="${(Y(a)-Y(b)).toFixed(1)}" fill="${zc(i,n)}" opacity=".4"/>`:""}).join("");
-  const marks=e.laps.map(x=>`<line x1="${X(x.from)}" x2="${X(x.from)}" y1="0" y2="140" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>`).join("");
-  return`<div class="cv"><svg viewBox="0 0 600 140" preserveAspectRatio="none" role="img" aria-label="Herzfrequenzverlauf">${bands}${marks}<polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg><div class="cvl"><span>0:00</span><span>${s.min}–${s.max} bpm</span><span>${mmss(T)}</span></div></div>`;
+/* ---------- Auswertungsgraph: zoomen, verschieben, Werte am Punkt, Sportler übereinander oder untereinander ---------- */
+/* Linienfarben: geprüfte Kategorienpalette (feste Reihenfolge, je Sportler fest, ab dem 9. zusätzlich gestrichelt) */
+const SERC={light:["#257de0","#f47230","#00b894","#f2a600","#ee7fac","#008a17","#6a4ce2","#ec4647"],dark:["#338ced","#e76624","#00a888","#d28e05","#e24d8b","#0aac23","#9887ef","#eb6263"]};
+const darkUI=()=>getComputedStyle(document.documentElement).colorScheme.includes("dark");
+const serCol=i=>SERC[darkUI()?"dark":"light"][i%8];
+const touchUI=()=>matchMedia("(pointer:coarse)").matches;
+let CH=null;
+/* Ein Graph zeigt „Datenreihen“: je Reihe Name, Messwerte, Zonen, Abschnitte und eine feste Farbe (slot).
+   Auswertung einer Einheit: eine Reihe je Sportler. Vergleich: eine Reihe je Einheit eines Sportlers. */
+const sesModel=e=>({series:e.participants.map((p,i)=>({name:p.name,samples:p.samples,zones:pz(p),athleteId:p.athleteId,laps:e.laps,lk:e.id,slot:i}))});
+const keyI=s=>`<i style="--c:${serCol(s.slot)}"${s.slot>=8?' class="dash"':""}></i>`;
+function chartHTML(m,legend=true){
+  const S=m.series,multi=S.length>1;
+  return`<section class="chs"><div class="row chbar">
+${multi?`<span class="seg" role="group" aria-label="Darstellung"><button data-chm="ov">Übereinander</button><button data-chm="st">Untereinander</button></span>`:""}
+<label class="chv">Werte am Punkt <select id="chV"><option value="all">${multi?"alle":"anzeigen"}</option>${multi?S.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join(""):""}<option value="off">aus</option></select></label>
+<span class="seg" role="group" aria-label="Zoom"><button id="chZo" title="Herauszoomen" aria-label="Herauszoomen">−</button><button id="chZi" title="Hineinzoomen" aria-label="Hineinzoomen">+</button><button id="chZr">Ganze Zeit</button></span>
+</div>
+${multi&&legend?`<div class="lgd">${S.map((s,i)=>`<label><input type="checkbox" data-chp="${i}" checked>${keyI(s)}${esc(s.name)}</label>`).join("")}</div>`:""}
+<div class="chw"><canvas id="chC" tabindex="0" role="img" aria-label="Herzfrequenzverlauf. Pfeiltasten wählen einen Zeitpunkt, Plus und Minus zoomen, Umschalt und Pfeil verschieben."></canvas></div>
+<input type="range" id="chS" min="0" max="1000" value="0" aria-label="Ausschnitt verschieben" hidden>
+<div id="chR" class="chr" aria-live="polite"></div>
+<p class="mut chh">${touchUI()?"Antippen zeigt die Werte · mit einem Finger seitlich wischen verschiebt · mit zwei Fingern zoomen":"Mauszeiger zeigt die Werte · Mausrad zoomt · Ziehen verschiebt"}</p></section>`;
+}
+/* Messwert eines Sportlers zur Sekunde s (nächster Wert, höchstens 5 s entfernt) */
+function valAt(sm,s){
+  if(!sm.length)return null;let lo=0,hi=sm.length-1;
+  while(hi-lo>1){const m=(lo+hi)>>1;if(sm[m][0]<s)lo=m;else hi=m}
+  const p=Math.abs(sm[lo][0]-s)<=Math.abs(sm[hi][0]-s)?sm[lo]:sm[hi];return Math.abs(p[0]-s)<=5?p:null;
+}
+/* Werte je Bildpunktspalte mitteln, Lücke bei mehr als 5 s (bzw. 2 Bildpunkten) ohne Messwert */
+function binS(sm,t0,t1,X,PW){
+  const gap=Math.max(5,2*(t1-t0)/PW),out=[];let col=null,bs=0,bc=0,bt=0,prev=null,brk=true;
+  const flush=()=>{if(bc){out.push([bt/bc,bs/bc,brk]);brk=false}bs=bc=bt=0};
+  let i=0,j=sm.length;{let a=0,b=sm.length;while(a<b){const m=(a+b)>>1;if(sm[m][0]<t0)a=m+1;else b=m}i=Math.max(0,a-1)}
+  for(;i<j;i++){const x=sm[i];if(x[0]>t1){if(bc||out.length){flush();out.push([x[0],x[1],prev!==null&&x[0]-prev>gap])}break}
+    if(prev!==null&&x[0]-prev>gap){flush();brk=true}
+    const k=Math.floor(X(x[0]));if(k!==col){flush();col=k}bs+=x[1];bc++;bt+=x[0];prev=x[0]}
+  flush();return out;
+}
+function chInit(m){
+  const cv=$("#chC");if(!cv)return;const S=m.series;
+  const T=Math.max(30,m.T||0,...S.map(s=>s.samples.length?s.samples[s.samples.length-1][0]:0));
+  let mode="ov";try{mode=localStorage.getItem("hf.chm")==="st"?"st":"ov"}catch(x){}
+  const c=CH={m,cv,T,v0:0,v1:T,cross:null,show:"all",mode,on:S.map(()=>true),raf:0,PL:40,PW:1};
+  const tAt=x=>Math.max(c.v0,Math.min(c.v1,c.v0+(x-c.PL)/c.PW*(c.v1-c.v0)));
+  const setV=(sp,a,r)=>{sp=Math.max(Math.min(30,c.T),Math.min(c.T,sp));let n0=a-r*sp;n0=Math.max(0,Math.min(c.T-sp,n0));c.v0=n0;c.v1=n0+sp;chReq()};
+  const zoom=(f,a)=>{if(a==null)a=c.cross!=null&&c.cross>=c.v0&&c.cross<=c.v1?c.cross:(c.v0+c.v1)/2;setV((c.v1-c.v0)*f,a,(a-c.v0)/(c.v1-c.v0))};
+  const pan=dt=>{const sp=c.v1-c.v0;setV(sp,c.v0+dt,0)};
+  c.zoom=zoom;
+  $$("[data-chm]").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.chm===c.mode);b.onclick=()=>{c.mode=b.dataset.chm;try{localStorage.setItem("hf.chm",c.mode)}catch(x){}$$("[data-chm]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.chm===c.mode));chReq()}});
+  $$("[data-chp]").forEach(cb=>cb.onchange=()=>{const i=+cb.dataset.chp;c.on[i]=cb.checked;
+    if(!c.on.some(Boolean)){c.on[i]=cb.checked=true;return toast("Mindestens ein Sportler bleibt sichtbar.")}
+    if(!cb.checked&&c.show===String(i)){c.show="all";$("#chV").value="all"}chReq()});
+  $("#chV").onchange=()=>{c.show=$("#chV").value;const i=+c.show;
+    if(!isNaN(i)&&!c.on[i]){c.on[i]=true;const cb=$(`[data-chp="${i}"]`);if(cb)cb.checked=true}chReq()};
+  $("#chZi").onclick=()=>zoom(.5);$("#chZo").onclick=()=>zoom(2);$("#chZr").onclick=()=>{c.v0=0;c.v1=c.T;chReq()};
+  $("#chS").oninput=()=>{const sp=c.v1-c.v0;c.v0=(+$("#chS").value/1000)*(c.T-sp);c.v1=c.v0+sp;chReq()};
+  /* Maus, Finger und Stift */
+  const pts=new Map();let drag=null,pinch=null;
+  const px=ev=>{const r=cv.getBoundingClientRect();return ev.clientX-r.left};
+  cv.addEventListener("pointerdown",ev=>{try{cv.setPointerCapture(ev.pointerId)}catch(x){}pts.set(ev.pointerId,px(ev));
+    if(pts.size===2){const[a,b]=[...pts.values()];const m=tAt((a+b)/2);pinch={d:Math.max(20,Math.abs(a-b)),sp:c.v1-c.v0,a:m,r:(m-c.v0)/(c.v1-c.v0)};drag=null}
+    else if(pts.size===1)drag={x:px(ev),v0:c.v0,moved:false,mouse:ev.pointerType==="mouse"}});
+  cv.addEventListener("pointermove",ev=>{const x=px(ev);if(pts.has(ev.pointerId))pts.set(ev.pointerId,x);
+    if(pinch&&pts.size===2){const[a,b]=[...pts.values()];setV(pinch.sp*pinch.d/Math.max(20,Math.abs(a-b)),pinch.a,pinch.r);return}
+    if(drag){const dx=x-drag.x;if(Math.abs(dx)>6)drag.moved=true;
+      if(drag.moved){if(!drag.mouse&&c.v1-c.v0>=c.T-.5)c.cross=tAt(x);else{const sp=c.v1-c.v0;setV(sp,drag.v0-dx/c.PW*sp,0)}chReq()}return}
+    if(ev.pointerType==="mouse"){c.cross=tAt(x);chReq()}});
+  const up=ev=>{pts.delete(ev.pointerId);if(pts.size<2)pinch=null;
+    if(drag&&!drag.moved&&ev.type==="pointerup"){c.cross=tAt(px(ev));chReq()}
+    if(!pts.size)drag=null};
+  cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+  cv.addEventListener("wheel",ev=>{ev.preventDefault();const sp=c.v1-c.v0;
+    if(ev.shiftKey||Math.abs(ev.deltaX)>Math.abs(ev.deltaY))pan((ev.deltaX||ev.deltaY)/c.PW*sp);
+    else zoom(Math.pow(1.0018,ev.deltaY),tAt(px(ev)))},{passive:false});
+  cv.addEventListener("keydown",ev=>{const sp=c.v1-c.v0,k=ev.key;
+    if(k==="ArrowLeft"||k==="ArrowRight"){ev.preventDefault();const d=(k==="ArrowLeft"?-1:1);
+      if(ev.shiftKey)return pan(d*sp*.1);
+      c.cross=Math.max(0,Math.min(c.T,(c.cross??(c.v0+c.v1)/2)+d*Math.max(1,sp/100)));
+      if(c.cross<c.v0)setV(sp,c.cross,0);else if(c.cross>c.v1)setV(sp,c.cross,1);else chReq()}
+    else if(k==="+"||k==="="){ev.preventDefault();zoom(.5)}else if(k==="-"){ev.preventDefault();zoom(2)}
+    else if(k==="0"||k==="Home"){ev.preventDefault();c.v0=0;c.v1=c.T;chReq()}});
+  if(window.ResizeObserver){const ro=new ResizeObserver(()=>{if(!document.contains(cv))return ro.disconnect();chReq()});ro.observe(cv.parentNode)}
+  chDraw();
+}
+function chReq(){if(CH&&!CH.raf)CH.raf=requestAnimationFrame(()=>{if(CH){CH.raf=0;chDraw()}})}
+function chDraw(){
+  const c=CH;if(!c)return;const cv=c.cv;if(!document.contains(cv)){CH=null;return}
+  const S=c.m.series,vis=S.map((s,i)=>i).filter(i=>c.on[i]&&S[i].samples.length>1);
+  const mob=innerWidth<600,stack=c.mode==="st"&&vis.length>1,rows=stack?vis.map(i=>[i]):[vis];
+  const rowH=stack?(mob?104:128):(mob?220:300),GAP=stack?10:0,AX=24,H=rows.length*rowH+(rows.length-1)*GAP+AX;
+  cv.style.height=H+"px";const W=cv.clientWidth;if(!W)return;
+  const dpr=window.devicePixelRatio||1;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const cs=getComputedStyle(document.documentElement),V=n=>cs.getPropertyValue(n).trim();
+  const ink=V("--ink")||"#0e1a23",mut=V("--mut")||"#566773",soft=V("--soft")||"#f1f4f6",bgc=V("--bg")||"#fff";
+  const PL=40,PR=10,PW=W-PL-PR,t0=c.v0,t1=c.v1,X=s=>PL+(s-t0)/(t1-t0)*PW;c.PL=PL;c.PW=PW;
+  const showIdx=c.show==="off"?[]:c.show==="all"?vis:vis.filter(i=>String(i)===c.show);
+  const dots=[];
+  g.font="13px Barlow,'Segoe UI',sans-serif";g.textBaseline="middle";
+  rows.forEach((r,ri)=>{
+    const y0=ri*(rowH+GAP),y1=y0+rowH;
+    g.fillStyle=soft;g.fillRect(PL,y0,PW,rowH);
+    const B=r.map(i=>({i,b:binS(S[i].samples,t0,t1,X,PW)}));
+    let lo=Infinity,hi=-Infinity;for(const{b}of B)for(const p of b){if(p[1]<lo)lo=p[1];if(p[1]>hi)hi=p[1]}
+    if(lo===Infinity){lo=60;hi=180}
+    lo=Math.floor((lo-5)/10)*10;hi=Math.ceil((hi+5)/10)*10;if(hi-lo<30){const m=(hi+lo)/2;lo=m-15;hi=m+15}
+    const Y=v=>y1-(v-lo)/(hi-lo)*rowH;
+    g.save();g.beginPath();g.rect(PL,y0,PW,rowH);g.clip();
+    const one=r.length===1;
+    if(one){const z=S[r[0]].zones,n=z.names.length,ed=[-Infinity,...z.lim,Infinity];
+      for(let k=0;k<n;k++){const a=Math.max(ed[k],lo),b=Math.min(ed[k+1],hi);if(b>a){g.globalAlpha=.35;g.fillStyle=zc(k,n);g.fillRect(PL,Y(b),PW,Y(a)-Y(b))}}g.globalAlpha=1}
+    /* Hilfslinien */
+    const st=[5,10,20,25,50].find(s=>(hi-lo)/s<=rowH/26)||50;
+    g.strokeStyle=mut;g.globalAlpha=.25;g.lineWidth=1;
+    for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st){const y=Math.round(Y(v))+.5;g.beginPath();g.moveTo(PL,y);g.lineTo(PL+PW,y);g.stroke()}
+    g.globalAlpha=1;
+    /* Abschnitte */
+    g.setLineDash([4,4]);g.strokeStyle=ink;g.globalAlpha=.4;
+    const lk=S[r[0]].lk,laps=r.every(i=>S[i].lk===lk)?S[r[0]].laps:[];
+    for(const l of laps)if(l.from>t0&&l.from<t1){const x=Math.round(X(l.from))+.5;g.beginPath();g.moveTo(x,y0);g.lineTo(x,y1);g.stroke()}
+    g.setLineDash([]);g.globalAlpha=1;
+    /* Linien: mehrere übereinander in Sportlerfarben, einzeln dunkel auf Zonenbändern */
+    for(const{i,b}of B){const sl=S[i].slot;g.strokeStyle=one?ink:serCol(sl);g.lineWidth=2;g.lineJoin="round";g.setLineDash(!one&&sl>=8?[7,4]:[]);g.beginPath();
+      for(const p of b){if(p[2])g.moveTo(X(p[0]),Y(p[1]));else g.lineTo(X(p[0]),Y(p[1]))}g.stroke()}
+    g.setLineDash([]);g.restore();
+    /* Achsenbeschriftung bpm */
+    g.fillStyle=mut;g.textAlign="right";
+    for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st){const y=Y(v);if(y>y0+6&&y<y1-4)g.fillText(String(v),PL-6,y)}
+    /* Name je Zeile (untereinander) */
+    if(stack){const i=r[0],nm=S[i].name,sl=S[i].slot;g.font="600 13px Barlow,'Segoe UI',sans-serif";const w=g.measureText(nm).width;
+      g.fillStyle=bgc;g.globalAlpha=.85;g.fillRect(PL+4,y0+4,w+34,20);g.globalAlpha=1;
+      g.strokeStyle=serCol(sl);g.lineWidth=3;g.setLineDash(sl>=8?[5,3]:[]);g.beginPath();g.moveTo(PL+9,y0+14);g.lineTo(PL+25,y0+14);g.stroke();g.setLineDash([]);
+      g.fillStyle=ink;g.textAlign="left";g.fillText(nm,PL+30,y0+14);g.font="13px Barlow,'Segoe UI',sans-serif"}
+    if(c.cross!=null)for(const i of r)if(showIdx.includes(i)){const v=valAt(S[i].samples,c.cross);if(v)dots.push([X(c.cross),Y(v[1]),one?ink:serCol(S[i].slot)])}
+  });
+  /* Zeitachse */
+  const yA=H-AX,sp=t1-t0,tk=[1,2,5,10,15,30,60,120,300,600,900,1800,3600,7200].find(s=>s/sp*PW>=(mob?52:74))||7200;
+  g.fillStyle=mut;g.strokeStyle=mut;g.textAlign="center";g.lineWidth=1;
+  for(let s=Math.ceil(t0/tk)*tk;s<=t1;s+=tk){const x=Math.round(X(s))+.5;g.beginPath();g.moveTo(x,yA);g.lineTo(x,yA+4);g.stroke();
+    const lab=mmss(s);const w=g.measureText(lab).width/2;if(x-w>=0&&x+w<=W)g.fillText(lab,x,yA+14)}
+  /* Fadenkreuz */
+  if(c.cross!=null&&c.show!=="off"&&c.cross>=t0&&c.cross<=t1){const x=Math.round(X(c.cross))+.5;
+    g.strokeStyle=ink;g.globalAlpha=.7;g.lineWidth=1;g.beginPath();g.moveTo(x,0);g.lineTo(x,yA);g.stroke();g.globalAlpha=1;
+    for(const[dx,dy,col]of dots){g.beginPath();g.arc(dx,dy,5,0,Math.PI*2);g.fillStyle=col;g.fill();g.lineWidth=2;g.strokeStyle=bgc;g.stroke()}}
+  /* Schieberegler */
+  const s=$("#chS");if(s){const z=t1-t0<c.T-.5;s.hidden=!z;if(z)s.value=String(Math.round(t0/(c.T-(t1-t0))*1000))}
+  chReadout(showIdx);
+}
+/* Werte am gewählten Punkt: Zeit, Abschnitt, je Sportler bpm, Zone und % HFmax */
+function chReadout(idx){
+  const c=CH,R=$("#chR");if(!R)return;R.textContent="";R.hidden=c.show==="off";if(c.show==="off")return;
+  const add=(tag,txt,cls)=>{const el=document.createElement(tag);el.textContent=txt;if(cls)el.className=cls;return el};
+  if(c.cross==null){R.appendChild(add("span",touchUI()?"Tippe in den Graphen, um die Werte an dieser Stelle zu sehen.":"Fahre mit der Maus über den Graphen, um die Werte zu sehen.","mut"));return}
+  const S=c.m.series,vis=idx.length?idx:[0],lk=S[vis[0]].lk,lp=vis.every(i=>S[i].lk===lk)?[...S[vis[0]].laps].reverse().find(l=>l.from<=c.cross):null;
+  R.appendChild(add("span",mmss(c.cross)+(lp?` · ${lp.label}`:""),"tm"));
+  for(const i of idx){const s=S[i],v=valAt(s.samples,c.cross),z=s.zones,a=ath(s.athleteId),mx=a&&hfmax(a),sp=document.createElement("span");
+    const key=document.createElement("i");key.style.setProperty("--c",serCol(s.slot));if(s.slot>=8)key.className="dash";
+    sp.append(key," ",add("b",v?v[1]+" bpm":"–"));
+    if(v){const k=zoneOf(v[1],z.lim);sp.append(" ",add("span",`Z${k+1} ${z.names[k]||""}`+(mx?` · ${Math.round(v[1]/mx*100)} %`:""),"mut"))}
+    if(S.length>1)sp.append(" · ",add("span",s.name));
+    R.appendChild(sp)}
+}
+
+/* ---------- Einheiten vergleichen: ein Sportler, mehrere Einheiten übereinander ---------- */
+let CMP=null;
+const dshort=t=>new Date(t).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"2-digit"});
+/* HF je Intervall: Ø der letzten 60 s (bei Intervallen unter 2 min der zweiten Hälfte), ohne Artefakte */
+function ivals(e,p){const ok=clean(p.samples);
+  return e.laps.filter(l=>l.label==="Intervall").map(l=>{const d=l.to-l.from,w=d>=120?60:Math.max(10,d/2),seg=ok.filter(s=>s[0]>=l.to-w&&s[0]<=l.to);return seg.length?Math.round(mean(seg.map(s=>s[1]))):null})}
+const cmpSes=()=>DB.sessions.filter(e=>(!CMP.sp||e.sportId===CMP.sp)&&e.participants.some(p=>p.athleteId===CMP.aid&&p.samples.length>1)).sort((a,b)=>b.start-a.start);
+function cmpDlg(aid,pre){
+  const as=sorted().filter(a=>DB.sessions.some(e=>e.participants.some(p=>p.athleteId===a.id&&p.samples.length>1)));
+  if(!as.length)return toast("Noch keine gespeicherten Einheiten zum Vergleichen.");
+  if(!as.some(a=>a.id===aid))aid=as[0].id;
+  CMP={aid,sp:"",al:"start",sel:new Map()};
+  dlg(`<h2>Einheiten vergleichen</h2>
+<div class="row"><label class="hsel">Sportler <select id="cA">${as.map(a=>`<option value="${esc(a.id)}"${a.id===aid?" selected":""}>${esc(a.name)}</option>`).join("")}</select></label>
+<label class="hsel">Sportart <select id="cS"><option value="">alle</option>${DB.sports.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}</select></label>
+<label class="hsel">Ausrichten <select id="cAl"><option value="start">am Start der Einheit</option><option value="int">am 1. Intervall</option></select></label></div>
+<p class="mut">Wähle bis zu 8 Einheiten. Jede Einheit behält ihre Farbe.</p>
+<div id="cL" class="clist"></div><div id="cC"></div>
+<div class="row end"><button class="pri" data-close>Schließen</button></div>`);
+  D.classList.add("wide");
+  $("#cA").onchange=()=>{CMP.aid=$("#cA").value;CMP.sel.clear();cmpDefault();cmpList();cmpRender()};
+  $("#cS").onchange=()=>{CMP.sp=$("#cS").value;cmpList();cmpRender()};
+  $("#cAl").onchange=()=>{CMP.al=$("#cAl").value;cmpRender()};
+  cmpDefault(pre);cmpList();cmpRender();
+}
+/* Vorauswahl: die gewählte (oder jüngste) Einheit und bis zu zwei frühere derselben Sportart */
+function cmpDefault(pre){
+  const L=cmpSes(),f=(pre&&L.find(e=>e.id===pre))||L[0];if(!f)return;
+  [f,...L.filter(e=>e.sportId===f.sportId&&e.start<f.start).slice(0,2)].forEach((e,i)=>CMP.sel.set(e.id,i));
+}
+function cmpList(){
+  const L=cmpSes();
+  $("#cL").innerHTML=L.length?L.map(e=>{const p=e.participants.find(p=>p.athleteId===CMP.aid),k=CMP.sel.get(e.id);
+    return`<label class="cit"><input type="checkbox" data-cs="${esc(e.id)}"${k!=null?" checked":""}><i style="--c:${k!=null?serCol(k):"transparent"}"></i><span class="num">${fmtDT(e.start)}</span><b>${esc(e.title||e.sportName||"Einheit")}</b><span class="mut">${esc(e.sportName)} · ${mmss((e.end-e.start)/1000)} · Ø ${p.summary.avg}</span></label>`}).join("")
+    :`<p class="empty">Keine Einheit passt zum Filter.</p>`;
+  $$("[data-cs]").forEach(cb=>cb.onchange=()=>{const id=cb.dataset.cs,key=cb.nextElementSibling;
+    if(cb.checked){if(CMP.sel.size>=8){cb.checked=false;return toast("Höchstens 8 Einheiten gleichzeitig.")}
+      const used=new Set(CMP.sel.values());let k=0;while(used.has(k))k++;CMP.sel.set(id,k);key.style.setProperty("--c",serCol(k))}
+    else{CMP.sel.delete(id);key.style.setProperty("--c","transparent")}
+    cmpRender()});
+}
+function cmpRender(){
+  const E=[...CMP.sel.keys()].map(id=>DB.sessions.find(e=>e.id===id)).filter(e=>e&&e.participants.some(p=>p.athleteId===CMP.aid)).sort((a,b)=>a.start-b.start);
+  if(!E.length){$("#cC").innerHTML=`<p class="empty">Wähle mindestens eine Einheit.</p>`;CH=null;return}
+  const S=E.map(e=>{const p=e.participants.find(p=>p.athleteId===CMP.aid),fi=e.laps.find(l=>l.label==="Intervall"),off=CMP.al==="int"&&fi?fi.from:0;
+    return{name:`${dshort(e.start)} · ${e.title||e.sportName||"Einheit"}`,samples:off?p.samples.filter(s=>s[0]>=off).map(s=>[s[0]-off,s[1]]):p.samples,
+      zones:pz(p),athleteId:p.athleteId,laps:e.laps.map(l=>({label:l.label,from:l.from-off,to:l.to-off})).filter(l=>l.to>0),lk:e.id,slot:CMP.sel.get(e.id),e,p}});
+  const iv=S.map(s=>ivals(s.e,s.p)),K=Math.min(12,Math.max(0,...iv.map(x=>x.length))),b=S[0];
+  /* Unterschied zur ältesten gewählten Einheit; unter 3 % grau (übliche Schwankung der Belastungs-HF) */
+  const dl=(v,r)=>{if(v==null||r==null)return"";const d=v-r,pc=d/r*100;return` <span class="${Math.abs(pc)<3?"mut":""}">(${d>0?"+":d<0?"−":"±"}${Math.abs(d)})</span>`};
+  const noI=E.some(e=>CMP.al==="int"&&!e.laps.some(l=>l.label==="Intervall"));
+  $("#cC").innerHTML=chartHTML({series:S},false)+
+  `<h3 style="margin-top:14px">Kennzahlen im Vergleich</h3><div class="tblw"><table class="tbl"><thead><tr><th>Einheit</th><th class="n">Dauer</th><th class="n">Ø bpm</th><th class="n">max</th><th class="n">TRIMP</th>${Array.from({length:K},(_,k)=>`<th class="n">Int. ${k+1}</th>`).join("")}</tr></thead><tbody>
+${S.map((s,j)=>{const m=s.p.summary;return`<tr><td>${keyI(s)}${esc(s.name)}</td><td class="n">${mmss((s.e.end-s.e.start)/1000)}</td><td class="n">${m.avg}${j?dl(m.avg,b.p.summary.avg):""}</td><td class="n">${m.max}</td><td class="n">${m.trimp}</td>${Array.from({length:K},(_,k)=>`<td class="n">${iv[j][k]??"–"}${j?dl(iv[j][k],iv[0][k]):""}</td>`).join("")}</tr>`}).join("")}
+</tbody></table></div>
+<p class="mut">${K?"„Int.“: Ø der letzten 60 s je Intervall, bei Intervallen unter 2 min der zweiten Hälfte. ":"Für Werte je Intervall in HF-Live bei jeder Belastung „Intervall“ drücken. "}In Klammern: Unterschied zur ältesten Einheit. Grau heißt unter 3 %, das liegt im Bereich der üblichen Schwankung der Belastungs-HF von Tag zu Tag (Buchheit 2014, Front Physiol 5:73). Vergleichbar sind die Werte nur bei gleicher Belastung, also gleicher Strecke, Tempo und Pause.${noI?" Einheiten ohne Intervall-Markierung sind am Start ausgerichtet.":""}</p>`;
+  chInit({series:S});
 }
 function detail(id){
   const e=DB.sessions.find(x=>x.id===id);if(!e)return;
   dlg(`<h2>${esc(e.title||e.sportName||"Einheit")}</h2><p class="mut">${fmtDT(e.start)} · ${esc(e.sportName)} · ${mmss((e.end-e.start)/1000)} · ${e.participants.length} Teilnehmer</p>
+${chartHTML(sesModel(e))}
 ${e.participants.map(p=>{const s=p.summary;return`<section class="pp"><h3>${esc(p.name)}</h3>
-<div class="kpis"><div><b class="num">${s.avg}</b><span>Ø bpm</span></div><div><b class="num">${s.max}</b><span>max bpm</span></div><div><b class="num">${s.trimp}</b><span>TRIMP</span></div><div><b class="num">${s.drift==null?"–":String(s.drift).replace(".",",")}</b><span>Drift %</span></div>${s.hrr!=null?`<div><b class="num">−${s.hrr}</b><span>Erholung 60 s</span></div>`:""}</div>
-${curve(p,e)}${zbar(s.tiz,pz(p).names)}
-${s.laps.length?`<table class="tbl"><thead><tr><th>Abschnitt</th><th class="n">Dauer</th><th class="n">Ø</th><th class="n">max</th><th class="n">Erholung</th></tr></thead><tbody>${s.laps.map(x=>`<tr><td>${esc(x.label)}</td><td class="n">${mmss(x.dur)}</td><td class="n">${x.avg}</td><td class="n">${x.max}</td><td class="n">${x.hrr!=null?"−"+x.hrr:"–"}</td></tr>`).join("")}</tbody></table>`:""}
-${s.artifacts?`<p class="mut">${s.artifacts} unplausible Messwerte wurden nicht mitgerechnet.</p>`:""}</section>`}).join("")}
+<div class="kpis"><div><b class="num">${s.avg}</b><span>Ø bpm</span></div><div><b class="num">${s.max}</b><span>max bpm</span></div><div><b class="num">${s.trimp}</b><span>TRIMP</span></div><div><b class="num">${s.drift==null?"–":String(s.drift).replace(".",",")}</b><span>Drift %</span></div>${s.hrr!=null?`<div><b class="num">${hrrT(s.hrr)}</b><span>Erholung 60 s</span></div>`:""}</div>
+${zbar(s.tiz,pz(p).names)}
+${s.laps.length?`<table class="tbl"><thead><tr><th>Abschnitt</th><th class="n">Dauer</th><th class="n">Ø</th><th class="n">max</th><th class="n">Erholung</th></tr></thead><tbody>${s.laps.map(x=>`<tr><td>${esc(x.label)}</td><td class="n">${mmss(x.dur)}</td><td class="n">${x.avg}</td><td class="n">${x.max}</td><td class="n">${x.hrr!=null?hrrT(x.hrr):"–"}</td></tr>`).join("")}</tbody></table>`:""}
+${s.artifacts?`<p class="mut">${s.artifacts} unplausible Messwerte wurden nicht mitgerechnet.</p>`:""}<div class="row"><button data-cmp="${esc(p.athleteId)}" data-cmps="${esc(e.id)}">Mit anderen Einheiten vergleichen</button></div></section>`}).join("")}
 <p class="mut">TRIMP: Minuten je Zone mal Zonennummer, bei 5 Zonen also nach Edwards, bei 3 schwellenbasierten Zonen nach Lucia. Drift: Ø der zweiten gegenüber der ersten Hälfte.</p>
 <div class="row end"><button data-csv="${esc(e.id)}">Als CSV exportieren</button><button data-del="${esc(e.id)}">Löschen</button><button class="pri" data-close>Schließen</button></div>`);
+  D.classList.add("wide");chInit(sesModel(e));
 }
 function csv(id){
   const e=DB.sessions.find(x=>x.id===id);if(!e)return;const rows=["Athlet;Sekunde;Herzfrequenz;Zone;Zonenname"];
@@ -728,13 +1174,14 @@ function tiles(){
 }
 let gridKey="",poolKey="";
 function drawLive(){
-  const t=now(),list=tiles(),G=$("#grid"),k=list.map(a=>a.id).join("|");
-  if(k!==gridKey){gridKey=k;G.innerHTML=list.map(a=>`<article class="tile"><h3><span class="nm"></span><button class="mini" data-tsen="${esc(a.id)}"></button></h3><div class="bpm num"></div><div class="zl"></div><div class="inf"></div><div class="hg"><canvas aria-hidden="true"></canvas><span class="hgl"></span></div><div class="tiz"></div></article>`).join("")}
+  const t=now(),list=tiles(),G=$("#grid"),k=list.map(a=>a.id+":"+a.name).join("|");
+  if(k!==gridKey){gridKey=k;G.innerHTML=list.map(a=>`<article class="tile" data-aid="${esc(a.id)}" tabindex="0" role="button" aria-label="${esc(a.name)}: Athlet und Sensor zuordnen"><h3><span class="nm"></span></h3><div class="sn"></div><div class="bpm num"></div><div class="zl"></div><div class="inf"></div><div class="hg"><canvas aria-hidden="true"></canvas><span class="hgl"></span></div><div class="tiz"></div></article>`).join("")}
   list.forEach((a,i)=>{try{upd(G.children[i],a,t)}catch(e){console.error("Kachel",a.name,e)}});
-  const free=Object.values(SEN).filter(s=>!athOf(s.key)),pk=free.map(s=>s.key).join("|")+"#"+DB.athletes.map(a=>a.id+":"+a.name+":"+(a.sensor||"")).join();
+  const free=Object.values(SEN).filter(s=>!athOf(s.key)),pk=free.map(s=>s.key+":"+sname(s.key)).join("|")+"#"+DB.athletes.map(a=>a.id+":"+a.name+":"+(a.sensor||"")).join();
   if(pk!==poolKey){poolKey=pk;const opts=sorted().filter(a=>!a.sensor||!SEN[a.sensor]).map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("");
-    $("#pool").innerHTML=free.length?`<h3>Neue Sensoren, bitte zuordnen</h3><div class="pool">${free.map(s=>`<div class="pc"><b>${esc(s.key)}</b><span class="num" data-bpm="${esc(s.key)}"></span><select data-assign="${esc(s.key)}" aria-label="Athlet zuordnen"><option value="">Athlet zuordnen …</option>${opts}<option value="+">+ neuer Athlet</option></select><button data-rm="${esc(s.key)}">Entfernen</button></div>`).join("")}</div>`:""}
-  $$("[data-bpm]").forEach(el=>{const s=SEN[el.dataset.bpm];el.textContent=!s?"":s.state==="ok"&&t-(s.last||0)<3000?s.bpm+" bpm":s.state==="getrennt"?"getrennt":"verbindet …"});
+    $("#pool").innerHTML=free.length?`<h3>Neue Sensoren, bitte zuordnen</h3><div class="pool">${free.map(s=>`<div class="pc"><span><b>${esc(sname(s.key))}</b>${sname(s.key)!==s.key?`<br><span class="tech">${esc(s.key)}</span>`:""}</span><span class="num" data-bpm="${esc(s.key)}"></span><select data-assign="${esc(s.key)}" aria-label="Athlet zuordnen"><option value="">Athlet zuordnen …</option>${opts}<option value="+">+ neuer Athlet</option></select><button data-zsen="${esc(s.key)}">Name geben</button><button data-rm="${esc(s.key)}">Trennen</button><span class="tech" data-err="${esc(s.key)}"></span></div>`).join("")}</div>`:""}
+  $$("[data-err]").forEach(el=>{const s=SEN[el.dataset.err],m=s&&s.state!=="ok"&&s.err?"Fehler: "+s.err:"";if(el.textContent!==m)el.textContent=m;el.hidden=!m});
+  $$("[data-bpm]").forEach(el=>{const s=SEN[el.dataset.bpm];el.textContent=!s?"":s.state==="ok"&&t-(s.last||0)<3000?s.bpm+" bpm":s.state==="getrennt"?(s.fail>=3?"keine Verbindung":"getrennt"):"verbindet …"});
   $("#empty").hidden=!!(list.length||free.length);
   const lp=RUN&&RUN.laps[RUN.laps.length-1];
   $("#clock").textContent=RUN?`Läuft ${mmss((t-RUN.start)/1000)}`+(lp?` · ${lp.label} ${mmss((t-lp.start)/1000)}`:""):"";
@@ -750,10 +1197,10 @@ function upd(el,a,t){
   if(off)el.style.removeProperty("--c");else el.style.setProperty("--c",zc(z,n));
   const q=c=>el.querySelector(c);
   q(".nm").textContent=a.name;
-  q(".mini").textContent=s&&s.battery!=null?`Akku ${s.battery} %`:"Sensor";
+  q(".sn").textContent=(a.sensor?sname(a.sensor):"kein Sensor")+(s&&s.battery!=null?` · Akku ${s.battery} %`:"");
   q(".bpm").textContent=off?"–":L.bpm;
-  q(".zl").textContent=off?(!s?"Sensor nicht verbunden":s.state==="verbinde"?"verbindet …":s.state==="getrennt"?"getrennt, verbinde neu …":"Signalverlust"):`Z${z+1} ${P.names[z]}`+(mx?` · ${Math.round(L.bpm/mx*100)} % HFmax`:"");
-  q(".inf").textContent=[RUN&&L.cnt?`Ø Abschnitt ${Math.round(L.sum/L.cnt)}`:"",L.rec!=null?`Erholung −${L.rec} nach 60 s`:""].filter(Boolean).join(" · ");
+  q(".zl").textContent=off?(!s?(a.sensor?"Sensor nicht verbunden":"kein Sensor zugeordnet"):s.state==="verbinde"?"verbindet …":s.state==="getrennt"?(s.fail>=3?"keine Verbindung":"getrennt, verbinde neu …"):"Signalverlust"):`Z${z+1} ${P.names[z]}`+(mx?` · ${Math.round(L.bpm/mx*100)} % HFmax`:"");
+  q(".inf").textContent=[RUN&&L.cnt?`Ø Abschnitt ${Math.round(L.sum/L.cnt)}`:"",L.rec!=null?`Erholung ${hrrT(L.rec)} nach 60 s`:""].filter(Boolean).join(" · ");
   const bar=q(".tiz");if(bar.children.length!==n)bar.innerHTML=P.names.map((_,i)=>`<i style="background:${zc(i,n)}"></i>`).join("");
   [...bar.children].forEach((c,i)=>c.style.flexGrow=tz[i]);
   if(HWIN)try{drawGraph(q("canvas"),q(".hgl"),a,L,P,t)}catch(e){console.error("Verlauf",e)}
@@ -765,7 +1212,8 @@ function drawGraph(cv,lab,a,L,P,t){
   const dpr=window.devicePixelRatio||1,cw=Math.round(W*dpr),ch=Math.round(H*dpr);
   if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}
   const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
-  g.fillStyle="rgba(255,255,255,.6)";g.fillRect(0,0,W,H);
+  const bg=document.body.classList.contains("bgh");   /* Hintergrund-Modus: ohne Fläche und Zonenbänder, Linie halbtransparent */
+  if(!bg){g.fillStyle="rgba(255,255,255,.6)";g.fillRect(0,0,W,H)}
   let pts,t0,t1=t,txt;
   const part=RUN&&RUN.parts[a.id];
   if(HWIN<0&&part){pts=part.samples.map(s=>[RUN.start+s[0]*1000,s[1]]);t0=RUN.start;txt="seit Start"}
@@ -775,26 +1223,42 @@ function drawGraph(cv,lab,a,L,P,t){
     txt=t-t0<w-1500?mmss((t-t0)/1000)+" min":HWIN<0?"60 min":winLabel(HWIN)}
   if(t1-t0<30000)t1=t0+30000;
   if(pts.length<2){lab.textContent="noch kein Verlauf";return}
+  const X=ms=>(ms-t0)/(t1-t0)*W;
+  /* Bei langen Fenstern liegen mehrere Messwerte auf einem Bildpunkt: je Bildpunktspalte mitteln.
+     Eine Lücke entsteht nur, wenn zwischen zwei echten Messwerten mehr als 5 s (bzw. mehr als 2 Bildpunkte) fehlen. */
+  const gap=Math.max(5000,2*(t1-t0)/W),bins=[];let col=null,bs=0,bc=0,bt=0,prev=null,brk=true;
+  const flush=()=>{if(bc){bins.push([bt/bc,bs/bc,brk]);brk=false}bs=bc=bt=0};
+  for(const x of pts){
+    if(prev!==null&&x[0]-prev>gap){flush();brk=true}
+    const k=Math.floor(X(x[0]));if(k!==col){flush();col=k}
+    bs+=x[1];bc++;bt+=x[0];prev=x[0];
+  }
+  flush();
   let mn=Infinity,mx=-Infinity;for(const x of pts){if(x[1]<mn)mn=x[1];if(x[1]>mx)mx=x[1]}
-  let lo=Math.floor((mn-5)/5)*5,hi=Math.ceil((mx+5)/5)*5;if(hi-lo<30){const m=(hi+lo)/2;lo=m-15;hi=m+15}
-  const X=ms=>(ms-t0)/(t1-t0)*W,Y=b=>H-(b-lo)/(hi-lo)*H,n=P.names.length,ed=[-Infinity,...P.lim,Infinity];
-  for(let i=0;i<n;i++){const z0=Math.max(ed[i],lo),z1=Math.min(ed[i+1],hi);if(z1>z0){g.globalAlpha=.4;g.fillStyle=zc(i,n);g.fillRect(0,Y(z1),W,Y(z0)-Y(z1));g.globalAlpha=1}}
-  if(RUN){g.strokeStyle="rgba(14,26,35,.5)";g.lineWidth=1;g.setLineDash([3,3]);
+  let bmn=Infinity,bmx=-Infinity;for(const b of bins){if(b[1]<bmn)bmn=b[1];if(b[1]>bmx)bmx=b[1]}
+  let lo=Math.floor((bmn-5)/5)*5,hi=Math.ceil((bmx+5)/5)*5;if(hi-lo<30){const m=(hi+lo)/2;lo=m-15;hi=m+15}
+  const pt=bg?H*.14:0,pb=bg?H*.1:0,Y=b=>H-pb-(b-lo)/(hi-lo)*(H-pt-pb),n=P.names.length,ed=[-Infinity,...P.lim,Infinity];
+  if(!bg)for(let i=0;i<n;i++){const z0=Math.max(ed[i],lo),z1=Math.min(ed[i+1],hi);if(z1>z0){g.globalAlpha=.4;g.fillStyle=zc(i,n);g.fillRect(0,Y(z1),W,Y(z0)-Y(z1));g.globalAlpha=1}}
+  const ink=bg?getComputedStyle(cv.closest(".tile")||cv).color:"#0e1a23";
+  if(RUN){g.strokeStyle=ink;g.globalAlpha=bg?.3:.5;g.lineWidth=1;g.setLineDash([3,3]);
     for(const l of RUN.laps)if(l.start>t0){const x=Math.round(X(l.start))+.5;g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}
-    g.setLineDash([])}
-  const step=Math.max(1,Math.floor(pts.length/(W*1.5)));
-  g.strokeStyle="#0e1a23";g.lineWidth=1.8;g.lineJoin="round";g.beginPath();let prev=null;
-  for(let i=0;i<pts.length;i++){if(i%step&&i!==pts.length-1)continue;const x=pts[i];
-    if(prev===null||x[0]-prev>5000)g.moveTo(X(x[0]),Y(x[1]));else g.lineTo(X(x[0]),Y(x[1]));prev=x[0]}
+    g.setLineDash([]);g.globalAlpha=1}
+  g.strokeStyle=ink;g.globalAlpha=bg?.38:1;g.lineWidth=bg?3.2:1.8;g.lineJoin="round";g.beginPath();
+  for(const b of bins){if(b[2])g.moveTo(X(b[0]),Y(b[1]));else g.lineTo(X(b[0]),Y(b[1]))}
   g.stroke();
-  const lp=pts[pts.length-1];g.fillStyle="#0e1a23";g.beginPath();g.arc(X(lp[0]),Y(lp[1]),2.6,0,Math.PI*2);g.fill();
+  const lb=bins[bins.length-1];g.fillStyle=ink;g.beginPath();g.arc(X(lb[0]),Y(lb[1]),bg?4.5:2.6,0,Math.PI*2);g.fill();g.globalAlpha=1;
   lab.textContent=`${mn}–${mx} bpm · ${txt}`;
 }
 function drawAth(){
   $("#alist").innerHTML=DB.athletes.length?sorted().map(a=>{const m=hfmax(a),own=DB.sports.filter(s=>normRec(zrec(a.id,s.id))).map(s=>`${s.name} (${normRec(zrec(a.id,s.id)).names.length})`);
-    return`<div class="arow"><div><b style="font-size:18px">${esc(a.name)}</b><div class="mut">${m?`HFmax ${m}${a.maxHr?"":" (geschätzt)"}`:"HFmax unbekannt"} · Sensor: ${a.sensor?esc(a.sensor):"keiner"} · Eigene Zonen: ${own.length?esc(own.join(", ")):"noch keine"}</div></div>
+    return`<div class="arow"><div><b style="font-size:18px">${esc(a.name)}</b><div class="mut">${m?`HFmax ${m}${a.maxHr?"":" (geschätzt)"}`:"HFmax unbekannt"} · Sensor: ${a.sensor?esc(sname(a.sensor)):"keiner"} · Eigene Zonen: ${own.length?esc(own.join(", ")):"noch keine"}</div></div>
 <div class="row"><button class="pri" data-zones="${esc(a.id)}">Zonen</button><button data-edit="${esc(a.id)}">Bearbeiten</button><button data-delath="${esc(a.id)}">Löschen</button></div></div>`}).join("")
     :`<p class="empty">Noch keine Athleten. Lege den ersten an oder koppel im Live-Bereich einen Sensor und wähle dort „+ neuer Athlet“.</p>`;
+  const sk=[...new Set([...DB.sensors.map(r=>r.key),...Object.keys(SEN)])].sort((p,q)=>sname(p).localeCompare(sname(q),"de"));
+  $("#senlist").innerHTML=sk.length?sk.map(k=>{const o=athOf(k),r=senRec(k),s=SEN[k];
+    return`<div class="arow"><div><b style="font-size:18px">${r&&r.name?esc(r.name):"(noch ohne Namen)"}</b><div class="mut">Gerät: ${esc(k)} · ${o?"zugeordnet: "+esc(o.name):"frei"} · ${sstat(k)}${s&&s.battery!=null?` · Akku ${s.battery} %`:""}${s&&s.test&&!r?" · Testsensor, wird nur mit Namen gemerkt":""}</div></div>
+<div class="row"><button class="pri" data-zsen="${esc(k)}">Name und Zuordnung</button>${r?`<button data-forget="${esc(k)}">Vergessen</button>`:""}</div></div>`}).join("")
+    :`<p class="empty">Noch keine Sensoren. Koppel im Live-Bereich einen Sensor, dann erscheint er hier.</p>`;
   drawTpl();
   $("#slist").innerHTML=DB.sports.map(s=>`<span class="chipr">${esc(s.name)}<button class="mini" data-ren="${esc(s.id)}">Umbenennen</button>${DB.sports.length>1?`<button class="mini" data-delsp="${esc(s.id)}">Löschen</button>`:""}</span>`).join("");
 }
@@ -846,11 +1310,14 @@ function full(){
 
 /* ---------- Bedienung ---------- */
 document.addEventListener("click",async e=>{
-  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  const b=e.target.closest("button");
+  if(!b){const tl=e.target.closest(".tile[data-aid]");if(tl&&!D.open)zuDlg(tl.dataset.aid);return}
+  const d=b.dataset;
   if(d.tab)return tab(d.tab);
   if(d.close!==undefined)return closeDlg();
   if(d.rm){removeSensor(d.rm);closeDlg();return}
-  if(d.tsen)return senDlg(d.tsen);
+  if(d.zsen)return zuDlg(null,d.zsen);
+  if(d.forget)return forgetSensor(d.forget);
   if(d.unassign){const a=ath(d.unassign);if(a){a.sensor=null;a.updatedAt=now();await save()}closeDlg();return drawAll()}
   if(d.zones)return zonesDlg(d.zones);
   if(d.edit)return athDlg(d.edit);
@@ -864,6 +1331,7 @@ document.addEventListener("click",async e=>{
   if(d.ren)return renDlg(d.ren);
   if(d.delsp)return delSport(d.delsp);
   if(d.ses)return detail(d.ses);
+  if(d.cmp)return cmpDlg(d.cmp,d.cmps);
   if(d.csv)return csv(d.csv);
   if(d.del)return delSes(d.del);
   switch(b.id){
@@ -873,6 +1341,12 @@ document.addEventListener("click",async e=>{
     case"pair":return pair();
     case"test":return addTest();
     case"known":return known();
+    case"cmpB":return cmpDlg($("#hA").value);
+    case"szM":return setSz(-1);
+    case"szP":return setSz(1);
+    case"pairHelp":return pairHelp();
+    case"pairAgain":closeDlg();return pair();
+    case"copyRep":return copyReport();
     case"full":case"fsx":return full();
     case"addA":return athDlg(null);
     case"lnkOpen":return linkDir();
@@ -937,6 +1411,12 @@ async function appUpdate(){
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)document.body.classList.remove("fs")});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")wake();else if(RUN)kvSet("run",RUN)});
 addEventListener("pagehide",()=>{if(RUN)kvSet("run",RUN)});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches(".tile[data-aid]")){e.preventDefault();zuDlg(e.target.dataset.aid)}});
+/* Tasten + und − ändern die Zahlengröße in der Live-Ansicht (nicht beim Tippen in Feldern) */
+document.addEventListener("keydown",e=>{
+  if(D.open||e.ctrlKey||e.metaKey||e.altKey||$("#v-live").hidden||(e.target.closest&&e.target.closest("input,select,textarea")))return;
+  if(e.key==="+"||e.key==="="){e.preventDefault();setSz(1)}else if(e.key==="-"||e.key==="−"){e.preventDefault();setSz(-1)}
+});
 addEventListener("beforeunload",e=>{if(RUN){kvSet("run",RUN);e.preventDefault();e.returnValue=""}});
 
 (async()=>{
@@ -944,14 +1424,14 @@ addEventListener("beforeunload",e=>{if(RUN){kvSet("run",RUN);e.preventDefault();
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
   if(!idb)warn("Speichern im Browser ist hier nicht möglich. Daten gehen beim Schließen verloren, bitte nach jeder Einheit exportieren.");
   if(!navigator.bluetooth)warn(window.isSecureContext?"Dieser Browser kann keine Bluetooth-Sensoren verbinden. Nutze Chrome oder Edge auf PC oder Android. Der Testsensor funktioniert trotzdem.":"Bluetooth braucht eine https-Adresse oder die direkt geöffnete Datei. Der Testsensor funktioniert trotzdem.");
-  const d=await kvGet("db");if(d&&d.format==="hf-live")DB=d;
+  const d=await kvGet("db");if(d&&d.format==="hf-live")DB=d;if(!Array.isArray(DB.sensors))DB.sensors=[];
   const m=await kvGet("meta");if(m)Object.assign(META,m);
   if(FSA){const h=await kvGet("dir");if(h)FH=h}
   $("#known").hidden=!(navigator.bluetooth&&navigator.bluetooth.getDevices);
-  $("#hwin").value=String(HWIN);if($("#hwin").value!==String(HWIN)){HWIN=300;$("#hwin").value="300"}$("#grid").classList.toggle("nohist",!HWIN);
+  $("#hwin").value=String(HWIN);if($("#hwin").value!==String(HWIN)){HWIN=300;$("#hwin").value="300"}$("#grid").classList.toggle("nohist",!HWIN);applySz();
   drawAll();ctl();
   await takeShared();
-  try{if(localStorage.getItem("hf.test"))window.__hfTest={useDir:async h=>{FH=h;await kvSet("dir",h);drawAll()},sync:()=>sync(false)}}catch(e){}
+  try{if(localStorage.getItem("hf.test"))window.__hfTest={useDir:async h=>{FH=h;await kvSet("dir",h);drawAll()},sync:()=>sync(false),ch:()=>CH&&{v0:CH.v0,v1:CH.v1,T:CH.T,cross:CH.cross,mode:CH.mode,show:CH.show,on:CH.on.slice()}}}catch(e){}
   swInit();
   const r=await kvGet("run");if(r&&r.start&&r.parts)recover(r);
   setInterval(drawLive,1000);
