@@ -325,7 +325,7 @@ const DEF_NAMES=["Regeneration","Grundlage","Tempo","Schwelle","Maximal"],DEF_PC
 const PRESETS={3:{names:["Niedrig","Mittel","Hoch"],pct:[82,87]},5:{names:DEF_NAMES,pct:DEF_PCT}};
 const STOPS=[[127,178,220],[92,192,138],[242,207,61],[242,144,58],[238,90,78]];
 const zc=(i,n)=>{if(n<2)return"rgb(127,178,220)";const t=i/(n-1)*4,k=Math.min(3,Math.floor(t)),f=t-k,a=STOPS[k],b=STOPS[k+1];return`rgb(${a.map((v,j)=>Math.round(v+(b[j]-v)*f)).join(",")})`};
-const APPVER="11 vom 10.12.2026";
+const APPVER="13 vom 11.12.2026";
 const now=()=>Date.now(),uid=p=>p+now().toString(36)+Math.random().toString(36).slice(2,6);
 const sum=a=>a.reduce((x,y)=>x+y,0),mean=a=>a.length?sum(a)/a.length:null;
 const amax=a=>a.reduce((x,y)=>y>x?y:x,-Infinity),amin=a=>a.reduce((x,y)=>y<x?y:x,Infinity);
@@ -696,14 +696,24 @@ async function afterSave(e){
 function download(name,blob){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
 const markExported=async()=>{META.lastExport=now();await kvSet("meta",META);status()};
 async function exportDB(){download(DBNAME,new Blob([JSON.stringify(DB)],{type:"application/json"}));await markExported();toast(`„${DBNAME}“ wurde heruntergeladen. Lege sie in deinen OneDrive-Ordner und ersetze die alte Datei.`)}
-/* Teilen: als .json, falls der Browser das erlaubt, sonst als .txt mit demselben Inhalt */
-const SHARE_TYPES=[[DBNAME,"application/json"],["hf-live-datenbank.txt","text/plain"]];
+/* Teilen: als .txt mit unverändertem JSON-Inhalt. Chrome und Edge melden .json in canShare() zwar als teilbar,
+   lehnen navigator.share() dann aber mit „Permission denied“ ab – sie teilen nur bestimmte Dateitypen
+   (Liste „Permitted File Extensions“ in Chromium; .txt ist erlaubt, .json nicht). Der PC-Abgleich liest
+   .txt-Kopien im OneDrive-Ordner, führt sie in hf-live-datenbank.json zusammen und löscht sie danach. */
+const SHARE_TYPES=[["hf-live-datenbank.txt","text/plain"],[DBNAME,"application/json"]];
 const shareType=()=>{try{if(navigator.canShare)for(const t of SHARE_TYPES)if(navigator.canShare({files:[new File(["{}"],t[0],{type:t[1]})]}))return t}catch(e){}return null};
 const canShare=()=>!!shareType();
 async function shareDB(){
   const t=shareType();if(!t)return toast("Teilen ist in diesem Browser nicht möglich. Bitte „Datenbank exportieren“ nutzen.");
   try{await navigator.share({files:[new File([JSON.stringify(DB)],t[0],{type:t[1]})],title:"HF-Live-Datenbank"});await markExported();toast("Geteilt. In OneDrive bitte den Ordner HF-Live wählen.")}
-  catch(e){if(e.name!=="AbortError")toast("Teilen nicht möglich: "+e.message)}
+  catch(e){
+    if(e.name==="AbortError")return;                       /* Teilen-Menü geschlossen */
+    if(e.name==="NotAllowedError"){                        /* Browser lässt das Teilen nicht zu → Datei stattdessen herunterladen */
+      await exportDB();
+      return toast("Teilen hat der Browser abgelehnt. Die Datenbank wurde stattdessen heruntergeladen (Ordner „Downloads“). Bitte in der OneDrive-App in den Ordner HF-Live hochladen.",9000);
+    }
+    toast("Teilen nicht möglich: "+e.message);
+  }
 }
 async function importFile(el){
   const f=el.files[0];if(!f){el.value="";return}
@@ -790,7 +800,7 @@ function ask(text,yes,no,danger){
     $("#ay").onclick=()=>{fin(true);closeDlg()};$("#an").onclick=()=>{fin(false);closeDlg()};D.onclose=()=>fin(false);
   });
 }
-let tT;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>t.hidden=true,6500)}
+let tT;function toast(m,ms=6500){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>t.hidden=true,ms)}
 function warn(m){const w=$("#warn");w.hidden=false;w.insertAdjacentHTML("beforeend",`<p>${esc(m)}</p>`)}
 function athDlg(id,pre){
   const a=id?ath(id):{name:"",birthYear:"",restHr:"",maxHr:"",sensor:pre||""};if(!a)return;
@@ -1404,7 +1414,7 @@ async function appUpdate(){
   if(RUN)return toast("Bitte erst die laufende Einheit beenden.");
   if(!await ask("Neueste Version von HF-Live laden? Athleten, Zonen und Einheiten bleiben erhalten.","Aktualisieren"))return;
   try{const r=await fetch("./?v="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(r.status)}catch(e){return toast("Keine Verbindung. Aktualisieren geht nur mit Internet.")}
-  try{for(const k of await caches.keys())if(k!=="hf-live-share")await caches.delete(k)}catch(e){}
+  try{for(const k of await caches.keys())if(k.startsWith("hf-live-")&&k!=="hf-live-share")await caches.delete(k)}catch(e){}
   try{const r=SWREG||("serviceWorker"in navigator&&await navigator.serviceWorker.getRegistration());if(r)await r.update()}catch(e){}
   location.reload();
 }

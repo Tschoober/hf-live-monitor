@@ -3,7 +3,7 @@
      Ohne Netz (oder wenn das Netz länger als 4 Sekunden braucht) kommt die zuletzt gespeicherte Seite.
    - Symbole und Manifest kommen sofort aus dem Speicher und werden im Hintergrund erneuert.
    - Nimmt Datenbank-Dateien an, die über „Teilen“ an die App geschickt werden. */
-const CACHE = "hf-live-v11";
+const CACHE = "hf-live-v13";
 const SHARE = "hf-live-share";
 const FILES = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 const ROOT = new URL("./", self.location.href);
@@ -35,7 +35,9 @@ self.addEventListener("install", e => {
 
 self.addEventListener("activate", e => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== CACHE && k !== SHARE) await caches.delete(k);
+    /* nur eigene alte Speicher löschen: unter derselben Adresse (z. B. name.github.io) können andere Apps
+       wie TriCloud eigene Speicher haben */
+    for (const k of await caches.keys()) if (k.startsWith("hf-live-") && k !== CACHE && k !== SHARE) await caches.delete(k);
     await self.clients.claim();
   })());
 });
