@@ -3,7 +3,7 @@
      Ohne Netz (oder wenn das Netz länger als 4 Sekunden braucht) kommt die zuletzt gespeicherte Seite.
    - Symbole und Manifest kommen sofort aus dem Speicher und werden im Hintergrund erneuert.
    - Nimmt Datenbank-Dateien an, die über „Teilen“ an die App geschickt werden. */
-const CACHE = "hf-live-v14";
+const CACHE = "hf-live-v15";
 const SHARE = "hf-live-share";
 const FILES = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 const ROOT = new URL("./", self.location.href);

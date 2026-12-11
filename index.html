@@ -147,12 +147,23 @@ dialog.wide{width:min(1100px,calc(100% - 20px))}
 .sd{font-size:19px;font-weight:700}
 .zbar{display:flex;height:10px;border-radius:3px;overflow:hidden;background:var(--soft);margin-top:6px}
 .zleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin:6px 0}
-.sch{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px 14px;padding:10px 0;border-bottom:1px solid var(--line)}
-.sch:last-of-type{border-bottom:0}.sch .mut{margin:2px 0 0;font-size:13px}
+details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"▸";display:inline-block;width:1.1em;color:var(--mut);transition:transform .15s}details[open]>summary::before{transform:rotate(90deg)}
+.mgm{margin-top:18px;max-width:980px}.mgm>summary{padding:4px 0;font-size:17px}.mgm>summary .mut{font-size:14px;margin-left:6px}
+.schd{padding:10px 0;border-bottom:1px solid var(--line)}.schd:last-of-type{border-bottom:0}.schd>summary{display:flex;align-items:baseline}.schd .mut{font-size:13px}.schd>p.mut{margin:2px 0 6px}
+.sprow{padding:10px 0;border-bottom:1px solid var(--line);max-width:980px}
+.sph{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}.sph>b{min-width:7em}.sph .row{margin-left:auto}
+.zshow{margin-top:6px}.zshow>summary{font-size:15px;font-weight:600;padding:2px 0}.zshow>summary .mut{font-weight:400;font-size:14px}.zshow .mut{font-size:13px}
+.zsp{border:1px solid var(--line);border-radius:12px;margin:10px 0;background:var(--bg)}
+.zsp>summary{padding:12px 14px;display:flex;align-items:flex-start}.zst{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}.zst b{font-size:18px}
+.zsum{font-size:14px;color:var(--mut)}.zsum .warnt{font-size:14px}
+.zbody{padding:0 14px 12px}.zmode{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 4px}.rad{display:flex!important;align-items:flex-start;gap:8px;font-weight:600;min-width:0}.rad input{width:22px;height:22px;margin:1px 0 0;flex:none}.rad>span{min-width:0}.rad .mut{font-weight:400}
+.zopt{gap:8px 18px;margin:6px 0}.zbh{font-size:13px;color:var(--mut);white-space:nowrap}.zbh.warnt{color:var(--hot)}
 .tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;background:var(--soft);border:1px solid var(--line);margin-left:6px}
 .zm{display:flex!important;align-items:center;gap:8px;font-weight:600;flex-wrap:wrap}.zm select{width:auto;max-width:100%}
 .zin.thr{grid-template-columns:repeat(3,minmax(0,1fr))}
 .zrow.zrf{grid-template-columns:12px minmax(0,1fr) 3.4em 4.6em 9.5em 40px}.zfr{grid-column:span 3}
+.zrow.zrf.zrh{grid-template-columns:12px minmax(0,1fr) 2.6em 4.6em 9.5em 6.4em 40px}.zrow.zrh .zfr{grid-column:span 4}
 .zpv .warnt{font-size:14px;margin:6px 0 2px}
 .zleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
 .wk{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px;margin:4px 0}
@@ -211,6 +222,8 @@ legend{font-weight:700;padding:0 4px}
   .zrow.zrf{grid-template-columns:10px 4.6em minmax(0,1fr) 36px;row-gap:4px;margin-bottom:10px}.zrow.zrf .zf:not(.zfl){display:none}
   .zrow.zrf .sw{grid-row:1/3;height:100%}.zrow.zrf .zn{grid-column:2/4;grid-row:1}.zrow.zrf .zx{grid-column:4;grid-row:1}
   .zrow.zrf .zb{grid-column:2;grid-row:2}.zrow.zrf .zref{grid-column:3;grid-row:2}.zrow.zrf .zfl{grid-column:2/4;grid-row:2;text-align:left}
+  .zrow.zrf.zrh{grid-template-columns:10px 4.2em minmax(0,1fr) 4.6em 36px}.zrow.zrh .zn{grid-column:2/5}.zrow.zrh .zx{grid-column:5}.zrow.zrh .zbh{grid-column:4;grid-row:2}.zrow.zrh .zfl{grid-column:2/5}
+  .zsp>summary{padding:10px 12px}.zbody{padding:0 12px 10px}.sph .row{margin-left:0}
   .zrow input{padding:8px 6px}
   .zx{width:36px}
   .zf{font-size:13px}
@@ -268,16 +281,14 @@ legend{font-weight:700;padding:0 4px}
 <section id="v-ath" class="view" hidden>
   <div class="row" style="justify-content:space-between;max-width:960px"><h2>Athleten</h2><button id="addA" class="pri">Athlet hinzufügen</button></div>
   <div id="alist"></div>
+  <h2>Sportarten &amp; Zonen</h2>
+  <p class="mut" style="max-width:860px">Wähle je Sportart das Zonenmodell. Es ist das <b>Standardprofil</b> für alle Sportler; bei einzelnen Sportlern passt du es unter „Schwellen &amp; Zonen“ individuell an. Gespeicherte Einheiten behalten ihre Zonen.</p>
+  <div id="slist"></div>
+  <form id="fsp" class="row" style="margin-top:8px;max-width:620px"><input id="sname" placeholder="Neue Sportart, z. B. Rudern" aria-label="Neue Sportart" style="flex:1 1 220px;width:auto" autocomplete="off"><button>Sportart hinzufügen</button></form>
+  <details id="tplw" class="card mgm"><summary><b>Zonenmodelle verwalten</b> <span class="mut">Vorlagen ansehen, eigene anlegen und bearbeiten</span></summary><div id="tplc"></div></details>
   <h2>Sensoren</h2>
   <p class="mut" style="max-width:860px">Jeder gekoppelte Sensor wird hier gemerkt. Gib ihm einen Namen, z. B. „Gurt 3 rot“, und schreib ihn am besten auch auf den Sensor. Der Name erscheint dann in der Live-Ansicht. Namen und Zuordnungen werden mit der Datenbank gespeichert und abgeglichen.</p>
   <div id="senlist"></div>
-  <h2>Zonenmodelle</h2>
-  <p class="mut" style="max-width:860px">Ein Zonenmodell legt fest, wie die Zonen aus HFmax, Ruhepuls oder den Schwellen-Herzfrequenzen (LT1, LT2) eines Sportlers berechnet werden. Unten wählst du je Sportart das Standard-Modell; bei einzelnen Sportlern kannst du unter „Schwellen &amp; Zonen“ ein anderes Modell oder eigene Grenzen festlegen. Gespeicherte Einheiten behalten ihre Zonen.</p>
-  <div id="tplc" class="card"></div>
-  <h2>Sportarten</h2>
-  <p class="mut">Je Sportart das Zonenmodell, das für alle Sportler gilt, solange bei ihnen nichts anderes eingestellt ist.</p>
-  <div id="slist"></div>
-  <form id="fsp" class="row" style="margin-top:8px;max-width:620px"><input id="sname" placeholder="Neue Sportart, z. B. Rudern" aria-label="Neue Sportart" style="flex:1 1 220px;width:auto" autocomplete="off"><button>Sportart hinzufügen</button></form>
 </section>
 
 <section id="v-hist" class="view" hidden>
@@ -336,7 +347,7 @@ const DEF_NAMES=["Regeneration","Grundlage","Tempo","Schwelle","Maximal"],DEF_PC
 const PRESETS={3:{names:["Niedrig","Mittel","Hoch"],pct:[82,87]},5:{names:DEF_NAMES,pct:DEF_PCT}};
 const STOPS=[[127,178,220],[92,192,138],[242,207,61],[242,144,58],[238,90,78]];
 const zc=(i,n)=>{if(n<2)return"rgb(127,178,220)";const t=i/(n-1)*4,k=Math.min(3,Math.floor(t)),f=t-k,a=STOPS[k],b=STOPS[k+1];return`rgb(${a.map((v,j)=>Math.round(v+(b[j]-v)*f)).join(",")})`};
-const APPVER="14 vom 11.12.2026";
+const APPVER="15 vom 11.12.2026";
 const now=()=>Date.now(),uid=p=>p+now().toString(36)+Math.random().toString(36).slice(2,6);
 const sum=a=>a.reduce((x,y)=>x+y,0),mean=a=>a.length?sum(a)/a.length:null;
 const amax=a=>a.reduce((x,y)=>y>x?y:x,-Infinity),amin=a=>a.reduce((x,y)=>y<x?y:x,Infinity);
@@ -391,7 +402,7 @@ const normRec=r=>!r?null:okZ(r.names,r.lim)?{names:r.names,lim:r.lim}:Array.isAr
    Eigene Modelle stehen in DB.zones unter „scheme|<id>“, die Wahl je Sportart in sport.scheme, die Wahl je Sportler und Sportart
    in DB.zones["<athlet>|<sportart>"] als {scheme} oder wie bisher als eigene Grenzen in bpm {names, lim}. So gleichen auch ältere
    Versionen die neuen Angaben ab, ohne sie zu verlieren. */
-const REFS={max:"% HFmax",hrr:"% HF-Reserve",lt1:"% LT1",lt2:"% LT2"},RLAB={max:"HFmax",rest:"Ruhepuls",lt1:"LT1",lt2:"LT2"};
+const REFS={max:"% HFmax",hrr:"% HF-Reserve",lt1:"% LT1",lt2:"% LT2"},REFA={auto:"% HFmax/HFR",...REFS},RLAB={max:"HFmax",rest:"Ruhepuls",lt1:"LT1",lt2:"LT2"};
 const SKEY="scheme|";
 const BUILTIN=[
   {id:"b:olt",name:"Olympiatoppen I-Skala (% HFmax)",names:["I-1","I-2","I-3","I-4","I-5"],b:[72,82,87,92].map(p=>["max",p]),src:"Olympiatoppen, Intensitätsskala 2024"},
@@ -399,7 +410,7 @@ const BUILTIN=[
   {id:"b:fr",name:"Laufen nach Friel (% LT2)",names:["Z1 Erholung","Z2 aerob","Z3 Tempo","Z4 unter Schwelle","Z5a über Schwelle","Z5b aerobe Kapazität","Z5c anaerobe Kapazität"],b:[84,89,94,99,102,106].map(p=>["lt2",p]),src:"Friel, Quick Guide to Setting Zones (TrainingPeaks)"},
   {id:"b:fb",name:"Rad nach Friel (% LT2)",names:["Z1 Erholung","Z2 aerob","Z3 Tempo","Z4 unter Schwelle","Z5a über Schwelle","Z5b aerobe Kapazität","Z5c anaerobe Kapazität"],b:[80,89,93,99,102,106].map(p=>["lt2",p]),src:"Friel, Quick Guide to Setting Zones (TrainingPeaks)"}
 ];
-const okScheme=v=>!!v&&Array.isArray(v.names)&&Array.isArray(v.b)&&v.names.length>=2&&v.names.length<=10&&v.b.length===v.names.length-1&&v.b.every(x=>Array.isArray(x)&&x[0]in REFS&&typeof x[1]==="number"&&isFinite(x[1]));
+const okScheme=v=>!!v&&Array.isArray(v.names)&&Array.isArray(v.b)&&v.names.length>=2&&v.names.length<=10&&v.b.length===v.names.length-1&&v.b.every(x=>Array.isArray(x)&&x[0]in REFA&&typeof x[1]==="number"&&isFinite(x[1]));
 const stdScheme=()=>{const t=tpl();return{id:"std",name:"Standardmodell",names:t.names,b:t.pct.map(p=>["auto",p]),std:true}};
 const ownSchemes=()=>Object.entries(DB.zones).filter(([k,v])=>k.startsWith(SKEY)&&v&&!v.del&&okScheme(v)).map(([k,v])=>({...v,id:k.slice(SKEY.length),own:true})).sort((x,y)=>String(x.name).localeCompare(String(y.name),"de"));
 const schemes=()=>[stdScheme(),...BUILTIN,...ownSchemes()];
@@ -427,9 +438,10 @@ function applyScheme(sc,v){
 function profInfo(aid,sid,a){
   a=a||ath(aid);const rec=zrec(aid,sid),own=normRec(rec);
   if(own)return{z:own,src:"own"};
-  const mine=rec&&schemeById(rec.scheme),sc=mine||schemeById(sportScheme(sid))||stdScheme(),r=applyScheme(sc,vals(a,sid));
+  /* individuell: angepasstes Modell in % am Sportler ({names, b}) oder – aus Version 14 – Verweis auf ein anderes Modell ({scheme}) */
+  const mine=rec&&okScheme(rec)?{...rec,id:"ind",name:"Individuell angepasst"}:rec&&schemeById(rec.scheme)||null,sc=mine||schemeById(sportScheme(sid))||stdScheme(),r=applyScheme(sc,vals(a,sid));
   if(r.z)return{z:r.z,src:mine?"ath":"sport",sc};
-  return{z:applyScheme(stdScheme(),vals(a,sid)).z,src:"fallback",sc,miss:r.miss,bad:r.bad};
+  return{z:applyScheme(stdScheme(),vals(a,sid)).z,src:"fallback",sc,ind:!!mine,miss:r.miss,bad:r.bad};
 }
 const prof=(aid,sid)=>profInfo(aid,sid).z;
 const missTxt=m=>(m||[]).map(k=>RLAB[k]||k).join(" und ")+((m||[]).length>1?" fehlen":" fehlt");
@@ -896,14 +908,15 @@ async function delAth(id){
 /* Zonen-Editor: Anzahl (2–10), Namen und Grenzen frei wählbar */
 let ZE=null;
 function zRows(fs){
-  const z=ZE.st[fs.dataset.zk];if(!z)return;const n=z.names.length,pc=z.unit==="%",rf=!!z.refs,box=fs.querySelector(".zr");if(!box)return;
-  box.innerHTML=z.names.map((nm,i)=>`<div class="zrow${rf?" zrf":""}"><span class="sw" style="background:${zc(i,n)}"></span><input class="zn" data-i="${i}" value="${esc(nm)}" maxlength="24" aria-label="Name Zone ${i+1}">${i<n-1?`<span class="zf" data-i="${i}"></span><input class="zb" data-i="${i}" type="number" inputmode="numeric" min="${pc?30:40}" max="${pc?(rf?150:100):240}" value="${z.lim[i]}" aria-label="Obergrenze Zone ${i+1}">${rf?`<select class="zref" data-i="${i}" aria-label="Bezug der Grenze ${i+1}">${Object.entries(REFS).map(([k,l])=>`<option value="${k}"${z.refs[i]===k?" selected":""}>${l}</option>`).join("")}</select>`:""}`:`<span class="zf zfl${rf?" zfr":""}" data-i="${i}"></span>`}<button type="button" class="zx" data-zdel="${i}"${n<=2?" disabled":""} aria-label="Zone ${i+1} entfernen">✕</button></div>`).join("");
+  const z=ZE.st[fs.dataset.zk];if(!z)return;const n=z.names.length,pc=z.unit==="%",rf=pc&&!!z.refs,hint=rf&&!!ZE.aid,box=fs.querySelector(".zr");if(!box)return;
+  box.innerHTML=z.names.map((nm,i)=>`<div class="zrow${rf?" zrf":""}${hint?" zrh":""}"><span class="sw" style="background:${zc(i,n)}"></span><input class="zn" data-i="${i}" value="${esc(nm)}" maxlength="24" aria-label="Name Zone ${i+1}">${i<n-1?`<span class="zf" data-i="${i}"></span><input class="zb" data-i="${i}" type="number" inputmode="numeric" min="${pc?30:40}" max="${pc?(rf?150:100):240}" value="${z.lim[i]}" aria-label="Obergrenze Zone ${i+1}">${rf?`<select class="zref" data-i="${i}" aria-label="Bezug der Grenze ${i+1}">${Object.entries(REFA).map(([k,l])=>`<option value="${k}"${z.refs[i]===k?" selected":""}>${l}</option>`).join("")}</select>`:""}${hint?`<span class="zbh" data-i="${i}"></span>`:""}`:`<span class="zf zfl${rf?" zfr":""}" data-i="${i}"></span>`}<button type="button" class="zx" data-zdel="${i}"${n<=2?" disabled":""} aria-label="Zone ${i+1} entfernen">✕</button></div>`).join("");
   zFrom(fs);
 }
 function zFrom(fs){
-  const z=ZE.st[fs.dataset.zk],n=z.names.length;
+  const z=ZE.st[fs.dataset.zk],n=z.names.length,rf=z.unit==="%"&&z.refs;
   fs.querySelectorAll(".zf").forEach(el=>{const i=+el.dataset.i,p=z.lim[i-1],f=Number.isFinite(p)?p+1:"…";
-    el.textContent=z.refs?(i<n-1?"bis":"darüber"):i===0?"bis":i<n-1?`${f} bis`:`ab ${f} ${z.unit}`});
+    el.textContent=rf?(i<n-1?"bis":"darüber"):i===0?"bis":i<n-1?`${f} bis`:`ab ${f} ${z.unit}`});
+  if(ZE.aid&&rf){const v=zVals(fs.dataset.zk);fs.querySelectorAll(".zbh").forEach(el=>{const i=+el.dataset.i,x=refVal(z.refs[i],+z.lim[i],v);el.textContent=x==null?`${RLAB[z.refs[i]]||"Wert"} fehlt`:`= ${Math.round(x)} bpm`;el.classList.toggle("warnt",x==null)})}
 }
 function zAdd(b){
   const fs=b.closest("[data-zk]"),z=ZE.st[fs.dataset.zk],pc=z.unit==="%";
@@ -915,61 +928,99 @@ function zDel(b,i){
   const fs=b.closest("[data-zk]"),z=ZE.st[fs.dataset.zk],n=z.names.length;if(n<=2)return;
   z.names.splice(i,1);if(i===n-1){z.lim.pop();if(z.refs)z.refs.pop()}else{z.lim.splice(i,1);if(z.refs)z.refs.splice(i,1)}zRows(fs);
 }
-/* Zonen eines Sportlers: je Sportart HFmax, LT1, LT2 und das Zonenmodell (Standard der Sportart, anderes Modell oder eigene Grenzen) */
-const schOpts=(cur,withStd)=>schemes().map(x=>`<option value="${esc(x.id)}"${x.id===cur?" selected":""}>${esc(x.name)}${x.own?" (eigenes)":""}</option>`).join("");
+/* Zonen eines Sportlers: je Sportart HFmax, LT1, LT2; Zonen nach dem Standardprofil der Sportart oder individuell angepasst
+   (in % – passt sich an geänderte Schwellen an – oder als feste bpm-Grenzen). Jede Sportart klappt erst beim Antippen auf. */
+const schOpts=(cur)=>schemes().map(x=>`<option value="${esc(x.id)}"${x.id===cur?" selected":""}>${esc(x.name)}${x.own?" (eigenes)":""}</option>`).join("");
+const spModel=sid=>schemeById(sportScheme(sid))||stdScheme();
+const toEd=(st,sc)=>{st.names=sc.names.slice();st.lim=sc.b.map(x=>x[1]);st.refs=sc.b.map(x=>x[0]);st.unit="%"};
 function zonesDlg(aid){
   const a=ath(aid);if(!a)return;ZE={aid,st:{}};
-  for(const sp of DB.sports){const t=thrOf(a,sp.id),rec=zrec(aid,sp.id),own=normRec(rec),pi=profInfo(aid,sp.id,a);
-    ZE.st[sp.id]={names:pi.z.names.slice(),lim:pi.z.lim.slice(),unit:"bpm",thr:{max:t.max||"",lt1:t.lt1||"",lt2:t.lt2||""},sel:own?"own":rec&&schemeById(rec.scheme)?rec.scheme:""}}
-  const m=hfmax(a);
+  for(const sp of DB.sports){
+    const t=thrOf(a,sp.id),rec=zrec(aid,sp.id),own=normRec(rec),inl=!own&&rec&&okScheme(rec)?rec:null,ref=!own&&!inl&&rec&&schemeById(rec.scheme)||null;
+    const st={thr:{max:t.max||"",lt1:t.lt1||"",lt2:t.lt2||""},mode:own||inl||ref?"ind":"std"};
+    if(own){st.names=own.names.slice();st.lim=own.lim.slice();st.refs=null;st.unit="bpm"}else toEd(st,inl||ref||spModel(sp.id));
+    ZE.st[sp.id]=st}
+  const m=hfmax(a),S=ZE.st;
   dlg(`<h2>Schwellen und Zonen: ${esc(a.name)}</h2>
-<p class="mut">Trage je Sportart die Schwellen-Herzfrequenzen ein, z. B. aus einem Laktat- oder Stufentest: <b>LT1</b> = aerobe Schwelle, <b>LT2</b> = anaerobe Schwelle (LTHR). Die Herzfrequenz an der Schwelle ist je Sportart verschieden, beim Schwimmen meist niedriger als beim Laufen. Aus den Werten und dem Zonenmodell berechnet HF-Live die Zonen. Passt das Modell nicht, wähle ein anderes oder „Eigene Grenzen“.</p>
-${DB.sports.map(sp=>`<fieldset class="zs" data-zk="${esc(sp.id)}"><legend>${esc(sp.name)}</legend>
-<div class="zin thr"><label>HFmax<input class="tv" data-k="max" type="number" inputmode="numeric" min="100" max="240" placeholder="${m?`${m}${a.maxHr?"":" geschätzt"}`:"–"}" value="${esc(ZE.st[sp.id].thr.max)}"></label><label>LT1<input class="tv" data-k="lt1" type="number" inputmode="numeric" min="60" max="230" placeholder="–" value="${esc(ZE.st[sp.id].thr.lt1)}"></label><label>LT2<input class="tv" data-k="lt2" type="number" inputmode="numeric" min="60" max="235" placeholder="–" value="${esc(ZE.st[sp.id].thr.lt2)}"></label></div>
-<label class="zm">Zonenmodell<select class="zsel" aria-label="Zonenmodell ${esc(sp.name)}"><option value="">Wie die Sportart: ${esc((schemeById(sportScheme(sp.id))||stdScheme()).name)}</option>${schOpts(ZE.st[sp.id].sel)}<option value="own"${ZE.st[sp.id].sel==="own"?" selected":""}>Eigene Grenzen in bpm</option></select></label>
-<div class="zpv"></div><div class="zr"></div><div class="row zob"><button type="button" data-zadd>+ Zone</button><button type="button" data-zcalc>Aus dem Modell der Sportart übernehmen</button></div></fieldset>`).join("")}
+<p class="mut">Trage je Sportart die Schwellen-Herzfrequenzen ein, z. B. aus einem Laktat- oder Stufentest (LT1 = aerobe, LT2 = anaerobe Schwelle). Dann gilt entweder das <b>Standardprofil der Sportart</b> oder du passt das Modell für diesen Sportler <b>individuell</b> an. Sportart antippen zum Aufklappen.</p>
+${DB.sports.map(sp=>`<details class="zsp" data-zk="${esc(sp.id)}"><summary><span class="zst"><b>${esc(sp.name)}</b><span class="zsum"></span></span></summary><div class="zbody">
+<div class="zin thr"><label>HFmax<input class="tv" data-k="max" type="number" inputmode="numeric" min="100" max="240" placeholder="${m?`${a.maxHr?"":"≈ "}${m}`:"–"}" title="${m&&!a.maxHr?"geschätzt (208 − 0,7 × Alter)":""}" value="${esc(S[sp.id].thr.max)}"></label><label>LT1<input class="tv" data-k="lt1" type="number" inputmode="numeric" min="60" max="230" placeholder="–" value="${esc(S[sp.id].thr.lt1)}"></label><label>LT2<input class="tv" data-k="lt2" type="number" inputmode="numeric" min="60" max="235" placeholder="–" value="${esc(S[sp.id].thr.lt2)}"></label></div>
+<div class="zmode" role="radiogroup" aria-label="Zonen ${esc(sp.name)}"><label class="rad"><input type="radio" name="zm-${esc(sp.id)}" value="std"${S[sp.id].mode==="std"?" checked":""}><span>Standardprofil der Sportart <span class="mut">(${esc(spModel(sp.id).name)})</span></span></label><label class="rad"><input type="radio" name="zm-${esc(sp.id)}" value="ind"${S[sp.id].mode==="ind"?" checked":""}><span>Individuell anpassen</span></label></div>
+<div class="zpv"></div>
+<div class="zind"><div class="row zopt"><label class="zm">Modell laden<select class="zbase" aria-label="Modell laden"><option value="">– auswählen –</option>${schOpts("")}</select></label><label class="zm">Grenzen in<select class="zunit" aria-label="Grenzen in"><option value="%"${S[sp.id].unit==="%"?" selected":""}>% – passt sich an</option><option value="bpm"${S[sp.id].unit==="bpm"?" selected":""}>bpm – feste Werte</option></select></label></div>
+<div class="zr"></div><div class="row"><button type="button" data-zadd>+ Zone</button></div></div>
+</div></details>`).join("")}
 <div class="row end"><button class="pri" data-zsave="${esc(aid)}">Speichern</button><button data-close>Abbrechen</button></div>`);
-  D.querySelectorAll("[data-zk]").forEach(zView);
+  D.classList.add("wide");D.querySelectorAll("[data-zk]").forEach(zView);
 }
-/* Zonen, die mit den eingetragenen (noch nicht gespeicherten) Werten gelten würden */
+/* eingetragene (noch nicht gespeicherte) Werte einer Sportart */
+const zVals=sid=>{const st=ZE.st[sid];return vals(ath(ZE.aid),sid,{max:int(st.thr.max),lt1:int(st.thr.lt1),lt2:int(st.thr.lt2)})};
+/* Zonen, die mit den eingetragenen Werten gelten würden: {z, sc, r, fb} */
 function zDraft(sid){
-  const st=ZE.st[sid],a=ath(ZE.aid),v=vals(a,sid,{max:int(st.thr.max),lt1:int(st.thr.lt1),lt2:int(st.thr.lt2)});
-  const sc=(st.sel&&st.sel!=="own"&&schemeById(st.sel))||schemeById(sportScheme(sid))||stdScheme(),r=applyScheme(sc,v);
-  return{sc,r,fb:r.z?null:applyScheme(stdScheme(),v).z};
+  const st=ZE.st[sid],v=zVals(sid);
+  if(st.mode==="ind"&&st.unit==="bpm"){const c=checkZ(st,40,240);return{z:c,own:true}}
+  const sc=st.mode==="ind"?{id:"ind",name:"Individuell angepasst",names:st.names,b:st.lim.map((x,i)=>[st.refs[i],+x])}:spModel(sid),r=applyScheme(sc,v);
+  return{z:r.z||null,sc,r,fb:r.z?null:applyScheme(stdScheme(),v).z};
 }
 const zLeg=z=>{const n=z.names.length;return`<div class="zleg">${z.names.map((nm,i)=>`<span><i style="background:${zc(i,n)}"></i>${esc(nm)} ${i===0?`bis ${z.lim[0]}`:i<n-1?`${z.lim[i-1]+1}–${z.lim[i]}`:`ab ${z.lim[n-2]+1}`}</span>`).join("")}</div>`};
 function zView(fs){
-  const sid=fs.dataset.zk,st=ZE.st[sid];if(!st)return;const own=st.sel==="own";
-  fs.querySelector(".zr").hidden=!own;fs.querySelector(".zob").hidden=!own;
-  if(own){fs.querySelector(".zpv").innerHTML=`<p class="mut">Eigene Grenzen in bpm. Schwellen und Modell werden für diese Sportart nicht verwendet.</p>`;return zRows(fs)}
-  const d=zDraft(sid);
-  fs.querySelector(".zpv").innerHTML=d.r.z?`${zLeg(d.r.z)}<p class="mut">${esc(d.sc.name)}${d.sc.src?` · Quelle: ${esc(d.sc.src)}`:""}</p>`
-    :`<p class="warnt">${d.r.bad?"Die Grenzen steigen mit diesen Werten nicht an – bitte LT1, LT2 und HFmax prüfen.":`Für „${esc(d.sc.name)}“: ${esc(missTxt(d.r.miss))}.`} Bis dahin gilt das Standardmodell:</p>${zLeg(d.fb)}`;
+  const sid=fs.dataset.zk,st=ZE.st[sid];if(!st)return;const ind=st.mode==="ind",d=zDraft(sid),t=st.thr;
+  const thrT=[t.max?`HFmax ${t.max}`:"",t.lt1?`LT1 ${t.lt1}`:"",t.lt2?`LT2 ${t.lt2}`:""].filter(Boolean).join(" · ");
+  const prob=d.own?(d.z?"":"Grenzen prüfen"):d.r.z?"":d.r.bad?"Werte passen nicht":missTxt(d.r.miss);
+  fs.querySelector(".zsum").innerHTML=`${thrT?esc(thrT)+" · ":""}${ind?`individuell${st.unit==="bpm"?" (bpm)":""}`:"Standardprofil"}${d.z?` · ${d.z.names.length} Zonen`:""}${prob?` <span class="warnt">⚠ ${esc(prob)}</span>`:""}`;
+  fs.querySelector(".zind").hidden=!ind;
+  const pv=fs.querySelector(".zpv");
+  if(ind&&st.unit==="bpm"){pv.innerHTML=`<p class="mut">Feste Grenzen in bpm – sie ändern sich nicht, wenn du die Schwellen änderst.</p>`;return zRows(fs)}
+  const warn=d.r.z?"":`<p class="warnt">${d.r.bad?"Mit diesen Werten steigen die Grenzen nicht an – bitte LT1, LT2 und HFmax prüfen.":`${esc(missTxt(d.r.miss))} – bis dahin gilt das Standardmodell.`}</p>`;
+  if(ind){pv.innerHTML=warn;if(!fs.querySelector(".zr .zrow"))zRows(fs);else zFrom(fs);return}
+  pv.innerHTML=warn+`<details class="zshow"><summary>Zonen anzeigen</summary>${zLeg(d.r.z||d.fb)}<p class="mut">${esc(d.sc.name)}${d.sc.src?` · Quelle: ${esc(d.sc.src)}`:""}</p></details>`;
 }
-function zCalc(b){
-  const fs=b.closest("[data-zk]"),sid=fs.dataset.zk,st=ZE.st[sid],keep=st.sel;st.sel="";const d=zDraft(sid);st.sel=keep;const z=d.r.z||d.fb;
-  st.names=z.names.slice();st.lim=z.lim.slice();zRows(fs);
+function zSetMode(fs,mode){
+  const sid=fs.dataset.zk,st=ZE.st[sid];if(!st)return;
+  if(mode==="ind"&&st.mode!=="ind"){const sc=spModel(sid);toEd(st,sc);fs.querySelector(".zunit").value="%";fs.querySelector(".zr").innerHTML=""}
+  st.mode=mode;zView(fs);
+}
+function zSetUnit(fs,unit){
+  const sid=fs.dataset.zk,st=ZE.st[sid];if(!st||st.unit===unit)return;
+  if(unit==="bpm"){const d=zDraft(sid),z=d.z||d.fb||stdScheme();st.names=z.names.slice();st.lim=z.lim?z.lim.slice():[];st.refs=null;st.unit="bpm"}
+  else toEd(st,spModel(sid));
+  fs.querySelector(".zr").innerHTML="";zView(fs);
+}
+function zLoad(fs,id){
+  const st=ZE.st[fs.dataset.zk],sc=schemeById(id);if(!st||!sc)return;
+  toEd(st,sc);fs.querySelector(".zunit").value="%";fs.querySelector(".zr").innerHTML="";zView(fs);
+}
+/* Grenzen eines Modells in % prüfen: 30–150 %, gleicher Bezug von Zone zu Zone aufsteigend */
+function checkSch(z){
+  const lim=z.lim.map(v=>Math.round(+v));
+  if(lim.some(v=>!(v>=30&&v<=150)))return{err:"Die Prozentwerte müssen zwischen 30 und 150 liegen."};
+  for(const r of Object.keys(REFA)){const l=lim.filter((_,i)=>z.refs[i]===r);if(l.some((v,i)=>i&&v<=l[i-1]))return{err:`Die Grenzen mit Bezug ${REFA[r]} müssen von Zone zu Zone ansteigen.`}}
+  return{names:z.names.map((n,i)=>String(n).trim().slice(0,24)||`Zone ${i+1}`),b:lim.map((v,i)=>[z.refs[i],v])};
 }
 async function saveZones(aid){
   const a=ath(aid);if(!a)return;let changed=0,thrCh=false;const zs=[];
   for(const sp of DB.sports){
     const st=ZE&&ZE.st[sp.id];if(!st)continue;
     const t={max:int(st.thr.max),lt1:int(st.thr.lt1),lt2:int(st.thr.lt2)};
-    if(t.max&&(t.max<100||t.max>240))return toast(`${sp.name}: HFmax bitte zwischen 100 und 240 eintragen.`);
-    for(const k of["lt1","lt2"])if(t[k]&&(t[k]<60||t[k]>235))return toast(`${sp.name}: ${RLAB[k]} bitte zwischen 60 und 235 eintragen.`);
+    if(t.max&&(t.max<100||t.max>240))return zErr(sp,"HFmax bitte zwischen 100 und 240 eintragen.");
+    for(const k of["lt1","lt2"])if(t[k]&&(t[k]<60||t[k]>235))return zErr(sp,`${RLAB[k]} bitte zwischen 60 und 235 eintragen.`);
     const mx=t.max||hfmax(a);
-    if(t.lt1&&t.lt2&&t.lt1>=t.lt2)return toast(`${sp.name}: LT1 muss unter LT2 liegen.`);
-    if(mx&&(t.lt2&&t.lt2>=mx||t.lt1&&t.lt1>=mx))return toast(`${sp.name}: Die Schwellen müssen unter der HFmax (${mx}) liegen.`);
+    if(t.lt1&&t.lt2&&t.lt1>=t.lt2)return zErr(sp,"LT1 muss unter LT2 liegen.");
+    if(mx&&(t.lt2&&t.lt2>=mx||t.lt1&&t.lt1>=mx))return zErr(sp,`Die Schwellen müssen unter der HFmax (${mx}) liegen.`);
     const o=thrOf(a,sp.id);
     if((o.max||null)!==t.max||(o.lt1||null)!==t.lt1||(o.lt2||null)!==t.lt2){
       a.thr=a.thr&&typeof a.thr==="object"?a.thr:{};
       if(t.max||t.lt1||t.lt2)a.thr[sp.id]={max:t.max,lt1:t.lt1,lt2:t.lt2,t:now()};else delete a.thr[sp.id];
       thrCh=true;changed++}
-    const rec=zrec(aid,sp.id),wasOwn=!!normRec(rec),was=wasOwn?"own":rec&&schemeById(rec.scheme)?rec.scheme:"";
-    if(st.sel==="own"){
-      const c=checkZ(st,40,240);if(!c)return toast(`${sp.name}: Die Grenzen müssen von Zone zu Zone ansteigen und zwischen 40 und 240 bpm liegen.`);
-      if(!wasOwn||JSON.stringify(c)!==JSON.stringify({names:rec.names,lim:rec.lim}))zs.push([sp.id,{names:c.names,lim:c.lim,updatedAt:now()}]);
-    }else if(st.sel!==was)zs.push([sp.id,{scheme:st.sel,updatedAt:now()}]);
+    const rec=zrec(aid,sp.id),own=normRec(rec),inl=!own&&rec&&okScheme(rec)?rec:null,ref=!own&&!inl&&rec&&schemeById(rec.scheme);
+    if(st.mode==="std"){if(own||inl||ref)zs.push([sp.id,{scheme:"",updatedAt:now()}])}
+    else if(st.unit==="bpm"){
+      const c=checkZ(st,40,240);if(!c)return zErr(sp,"Die Grenzen müssen von Zone zu Zone ansteigen und zwischen 40 und 240 bpm liegen.");
+      if(!own||JSON.stringify(c)!==JSON.stringify({names:own.names,lim:own.lim}))zs.push([sp.id,{names:c.names,lim:c.lim,updatedAt:now()}]);
+    }else{
+      const c=checkSch(st);if(c.err)return zErr(sp,c.err);
+      if(!inl||JSON.stringify({names:c.names,b:c.b})!==JSON.stringify({names:inl.names,b:inl.b}))zs.push([sp.id,{names:c.names,b:c.b,updatedAt:now()}]);
+    }
   }
   if(thrCh)a.updatedAt=now();
   for(const[sid,r]of zs)DB.zones[aid+"|"+sid]=r;
@@ -977,6 +1028,8 @@ async function saveZones(aid){
   if(changed)await save();closeDlg();drawAll();
   toast(changed?"Gespeichert. Die Zonen gelten ab der nächsten Einheit.":"Keine Änderungen.");
 }
+/* Fehler: Sportart aufklappen und melden */
+function zErr(sp,m){const fs=D.querySelector(`[data-zk="${CSS.escape(sp.id)}"]`);if(fs)fs.open=true;toast(`${sp.name}: ${m}`)}
 function tplDlg(){
   const t=tpl();ZE={aid:null,st:{tpl:{names:t.names.slice(),lim:t.pct.slice(),unit:"%"}}};
   dlg(`<h2>Standard-Zonenmodell</h2>
@@ -993,21 +1046,22 @@ async function saveTpl(){
   DB.template={names:c.names,pct:c.lim,updatedAt:now()};await save();closeDlg();drawAll();toast("Standard-Zonenmodell gespeichert.");
 }
 /* Übersicht der Zonenmodelle (Athleten-Bereich) */
-const schDesc=sc=>{const n=sc.names.length;return sc.names.map((nm,i)=>`<span><i style="background:${zc(i,n)}"></i>${esc(nm)} ${i<n-1?`bis ${sc.b[i][1]} ${sc.b[i][0]==="auto"?"%":REFS[sc.b[i][0]]}`:"darüber"}</span>`).join("")};
+const schDesc=sc=>{const n=sc.names.length;return sc.names.map((nm,i)=>`<span><i style="background:${zc(i,n)}"></i>${esc(nm)} ${i<n-1?`bis ${sc.b[i][1]} ${REFA[sc.b[i][0]]||"%"}`:"darüber"}</span>`).join("")};
 function drawTpl(){
-  const used=id=>DB.sports.filter(sp=>sportScheme(sp.id)===id).map(sp=>sp.name);
+  const used=id=>DB.sports.filter(sp=>sportScheme(sp.id)===id).map(sp=>sp.name),open=new Set([...document.querySelectorAll("#tplc details[open]")].map(x=>x.dataset.id));
   $("#tplc").innerHTML=schemes().map(sc=>{const u=used(sc.id);
-    return`<div class="sch"><div><b>${esc(sc.name)}</b>${sc.own?` <span class="mut">(eigenes)</span>`:""}${u.length?` <span class="tag">${esc(u.join(", "))}</span>`:""}<div class="zleg">${schDesc(sc)}</div>${sc.src?`<p class="mut">Quelle: ${esc(sc.src)}</p>`:""}</div>
-<div class="row">${sc.std?`<button id="tplE">Bearbeiten</button>`:sc.own?`<button data-sch="${esc(sc.id)}">Bearbeiten</button><button data-schdel="${esc(sc.id)}">Löschen</button>`:""}<button data-schcp="${esc(sc.id)}">Als Vorlage für eigenes</button></div></div>`}).join("")
+    return`<details class="schd" data-id="${esc(sc.id)}"${open.has(sc.id)?" open":""}><summary><span><b>${esc(sc.name)}</b>${sc.own?` <span class="mut">(eigenes)</span>`:""} <span class="mut">· ${sc.names.length} Zonen</span>${u.length?` <span class="tag">${esc(u.join(", "))}</span>`:""}</span></summary>
+<div class="zleg">${schDesc(sc)}</div>${sc.src?`<p class="mut">Quelle: ${esc(sc.src)}</p>`:""}
+<div class="row">${sc.std?`<button id="tplE">Bearbeiten</button>`:sc.own?`<button data-sch="${esc(sc.id)}">Bearbeiten</button><button data-schdel="${esc(sc.id)}">Löschen</button>`:""}<button data-schcp="${esc(sc.id)}">Als Vorlage für eigenes</button></div></details>`}).join("")
     +`<div class="row" style="margin-top:10px"><button class="pri" data-schnew>Eigenes Zonenmodell anlegen</button></div>`;
 }
 /* Zonenmodell anlegen oder bearbeiten: Name, Zonen, Grenzen in % von HFmax, HF-Reserve, LT1 oder LT2 */
 function schDlg(id,from){
   const cur=id?ownSchemes().find(x=>x.id===id):null,base=cur||(from&&schemeById(from))||BUILTIN[1];
-  ZE={aid:null,sch:id||null,st:{sch:{names:base.names.slice(),lim:base.b.map(x=>x[1]),refs:base.b.map(x=>x[0]==="auto"?"max":x[0]),unit:"%"}}};
+  ZE={aid:null,sch:id||null,st:{sch:{names:base.names.slice(),lim:base.b.map(x=>x[1]),refs:base.b.map(x=>x[0]),unit:"%"}}};
   dlg(`<h2>${cur?"Zonenmodell bearbeiten":"Eigenes Zonenmodell"}</h2>
 <form id="schf" class="frm"><label>Name<input name="n" required maxlength="40" value="${esc(cur?cur.name:from?`${base.name} (angepasst)`:"")}" autocomplete="off" placeholder="z. B. Schwimmen Verein"></label></form>
-<p class="mut">Jede Grenze ist die Obergrenze der Zone in Prozent eines Bezugswerts: HFmax, Herzfrequenzreserve (Karvonen, braucht den Ruhepuls), LT1 (aerobe Schwelle) oder LT2 (anaerobe Schwelle). Bezüge lassen sich mischen, z. B. „bis 100 % LT1“ und „bis 100 % LT2“. Die letzte Zone ist nach oben offen.</p>
+<p class="mut">Jede Grenze ist die Obergrenze der Zone in Prozent eines Bezugswerts: HFmax, Herzfrequenzreserve (HFR, Karvonen, braucht den Ruhepuls), „HFmax/HFR“ (HF-Reserve, wenn ein Ruhepuls hinterlegt ist, sonst HFmax), LT1 (aerobe Schwelle) oder LT2 (anaerobe Schwelle). Bezüge lassen sich mischen, z. B. „bis 100 % LT1“ und „bis 100 % LT2“. Die letzte Zone ist nach oben offen.</p>
 <fieldset class="zs" data-zk="sch"><legend>Zonen</legend><div class="zr"></div><div class="row"><button type="button" data-zadd>+ Zone</button></div></fieldset>
 <div class="row end"><button class="pri" data-schsave>Speichern</button><button data-close>Abbrechen</button></div>`);
   D.classList.add("wide");zRows(D.querySelector("[data-zk=sch]"));
@@ -1016,11 +1070,9 @@ async function saveSch(){
   const z=ZE&&ZE.st.sch,name=String($("#schf [name=n]").value||"").trim();if(!z)return;
   if(!name)return toast("Bitte einen Namen eingeben.");
   if(schemes().some(x=>x.id!==ZE.sch&&String(x.name).toLowerCase()===name.toLowerCase()))return toast("Diesen Namen gibt es schon.");
-  const lim=z.lim.map(v=>Math.round(+v));
-  if(lim.some(v=>!(v>=30&&v<=150)))return toast("Die Prozentwerte müssen zwischen 30 und 150 liegen.");
-  for(const r of Object.keys(REFS)){const l=lim.filter((_,i)=>z.refs[i]===r);if(l.some((v,i)=>i&&v<=l[i-1]))return toast(`Die Grenzen mit Bezug ${REFS[r]} müssen von Zone zu Zone ansteigen.`)}
+  const c=checkSch(z);if(c.err)return toast(c.err);
   const sid=ZE.sch||uid("z");
-  DB.zones[SKEY+sid]={kind:"scheme",name:name.slice(0,40),names:z.names.map((n,i)=>String(n).trim().slice(0,24)||`Zone ${i+1}`),b:lim.map((v,i)=>[z.refs[i],v]),updatedAt:now()};
+  DB.zones[SKEY+sid]={kind:"scheme",name:name.slice(0,40),names:c.names,b:c.b,updatedAt:now()};
   await save();closeDlg();drawAll();toast(ZE&&ZE.sch?"Zonenmodell gespeichert. Es gilt ab der nächsten Einheit.":"Zonenmodell angelegt. Weise es unten einer Sportart oder unter „Zonen“ einem Sportler zu.");
 }
 async function delSch(id){
@@ -1394,9 +1446,11 @@ function drawGraph(cv,lab,a,L,P,t){
   lab.textContent=`${mn}–${mx} bpm · ${txt}`;
 }
 function drawAth(){
-  $("#alist").innerHTML=DB.athletes.length?sorted().map(a=>{const m=hfmax(a),thr=DB.sports.map(sp=>{const t=thrOf(a,sp.id),x=[t.max?`HFmax ${t.max}`:"",t.lt1?`LT1 ${t.lt1}`:"",t.lt2?`LT2 ${t.lt2}`:""].filter(Boolean);return x.length?`${sp.name}: ${x.join(" / ")}`:""}).filter(Boolean),
-      info=DB.sports.map(sp=>[sp,profInfo(a.id,sp.id,a)]),own=info.filter(([,pi])=>pi.src==="own").map(([sp])=>sp.name),fb=info.filter(([,pi])=>pi.src==="fallback").map(([sp,pi])=>`${sp.name}: ${pi.bad?"Werte passen nicht":missTxt(pi.miss)}`);
-    return`<div class="arow"><div><b style="font-size:18px">${esc(a.name)}</b><div class="mut">${m?`HFmax ${m}${a.maxHr?"":" (geschätzt)"}`:"HFmax unbekannt"} · Sensor: ${a.sensor?esc(sname(a.sensor)):"keiner"}${thr.length?` · ${esc(thr.join(" · "))}`:""}${own.length?` · Eigene Grenzen: ${esc(own.join(", "))}`:""}</div>${fb.length?`<div class="warnt" style="font-size:14px">Standardmodell, weil ${esc(fb.join(" · "))}</div>`:""}</div>
+  $("#alist").innerHTML=DB.athletes.length?sorted().map(a=>{const m=hfmax(a),
+      info=DB.sports.map(sp=>{const t=thrOf(a,sp.id),pi=profInfo(a.id,sp.id,a),x=[t.max?`HFmax ${t.max}`:"",t.lt1?`LT1 ${t.lt1}`:"",t.lt2?`LT2 ${t.lt2}`:""].filter(Boolean),ind=pi.src==="own"||pi.src==="ath"||pi.ind;
+        return x.length||ind?`${sp.name}: ${[...x,ind?"individuell":""].filter(Boolean).join(" · ")}`:""}).filter(Boolean),
+      fb=DB.sports.map(sp=>[sp,profInfo(a.id,sp.id,a)]).filter(([,pi])=>pi.src==="fallback").map(([sp,pi])=>`${sp.name}: ${pi.bad?"Werte passen nicht":missTxt(pi.miss)}`);
+    return`<div class="arow"><div><b style="font-size:18px">${esc(a.name)}</b><div class="mut">${m?`HFmax ${m}${a.maxHr?"":" (geschätzt)"}`:"HFmax unbekannt"} · Sensor: ${a.sensor?esc(sname(a.sensor)):"keiner"}</div>${info.length?`<div class="mut">${esc(info.join("  |  "))}</div>`:""}${fb.length?`<div class="warnt" style="font-size:14px">Standardmodell, weil ${esc(fb.join(" · "))}</div>`:""}</div>
 <div class="row"><button class="pri" data-zones="${esc(a.id)}">Schwellen &amp; Zonen</button><button data-edit="${esc(a.id)}">Bearbeiten</button><button data-delath="${esc(a.id)}">Löschen</button></div></div>`}).join("")
     :`<p class="empty">Noch keine Athleten. Lege den ersten an oder koppel im Live-Bereich einen Sensor und wähle dort „+ neuer Athlet“.</p>`;
   const sk=[...new Set([...DB.sensors.map(r=>r.key),...Object.keys(SEN)])].sort((p,q)=>sname(p).localeCompare(sname(q),"de"));
@@ -1405,7 +1459,10 @@ function drawAth(){
 <div class="row"><button class="pri" data-zsen="${esc(k)}">Name und Zuordnung</button>${r?`<button data-forget="${esc(k)}">Vergessen</button>`:""}</div></div>`}).join("")
     :`<p class="empty">Noch keine Sensoren. Koppel im Live-Bereich einen Sensor, dann erscheint er hier.</p>`;
   drawTpl();
-  $("#slist").innerHTML=DB.sports.map(s=>`<div class="arow"><div><b style="font-size:18px">${esc(s.name)}</b></div><div class="row"><label class="zm">Zonenmodell <select data-spsch="${esc(s.id)}" aria-label="Zonenmodell ${esc(s.name)}">${schOpts(sportScheme(s.id))}</select></label><button data-ren="${esc(s.id)}">Umbenennen</button>${DB.sports.length>1?`<button data-delsp="${esc(s.id)}">Löschen</button>`:""}</div></div>`).join("");
+  const sOpen=new Set([...document.querySelectorAll("#slist details[open]")].map(x=>x.dataset.id));
+  $("#slist").innerHTML=DB.sports.map(s=>{const sc=spModel(s.id),ind=DB.athletes.filter(a=>{const pi=profInfo(a.id,s.id,a);return pi.src==="own"||pi.src==="ath"||pi.ind}).length;
+    return`<div class="sprow"><div class="sph"><b style="font-size:18px">${esc(s.name)}</b><label class="zm">Standardprofil <select data-spsch="${esc(s.id)}" aria-label="Zonenmodell ${esc(s.name)}">${schOpts(sportScheme(s.id))}</select></label><span class="row"><button data-ren="${esc(s.id)}">Umbenennen</button>${DB.sports.length>1?`<button data-delsp="${esc(s.id)}">Löschen</button>`:""}</span></div>
+<details class="zshow" data-id="${esc(s.id)}"${sOpen.has(s.id)?" open":""}><summary>Zonen anzeigen <span class="mut">· ${sc.names.length} Zonen${ind?` · ${ind} Sportler individuell`:""}</span></summary><div class="zleg">${schDesc(sc)}</div>${sc.src?`<p class="mut">Quelle: ${esc(sc.src)}</p>`:""}</details></div>`}).join("");
 }
 function weeks(aid,list){
   const W=new Map();
@@ -1469,7 +1526,6 @@ document.addEventListener("click",async e=>{
   if(d.delath)return delAth(d.delath);
   if(d.zadd!==undefined)return zAdd(b);
   if(d.zdel!==undefined)return zDel(b,+d.zdel);
-  if(d.zcalc!==undefined)return zCalc(b);
   if(d.tple!==undefined)return tplDlg();
   if(d.sch)return schDlg(d.sch);
   if(d.schcp)return schDlg(null,d.schcp);
@@ -1519,8 +1575,11 @@ document.addEventListener("change",e=>{
   if(el.dataset.assign!==undefined){const k=el.dataset.assign,v=el.value;el.value="";if(v==="+")return athDlg(null,k);if(v)assign(v,k);return}
   if(el.id==="sport")return drawLive();
   if(el.dataset.spsch){const sp=spo(el.dataset.spsch);if(!sp)return;sp.scheme=el.value==="std"?undefined:el.value;sp.updatedAt=now();save().then(()=>{drawAll();toast(`${sp.name}: ${(schemeById(sportScheme(sp.id))||stdScheme()).name}. Gilt ab der nächsten Einheit.`)});return}
-  if(el.classList.contains("zsel")&&ZE){const fs=el.closest("[data-zk]"),st=ZE.st[fs.dataset.zk];if(st){if(el.value==="own"&&st.sel!=="own"){const d=zDraft(fs.dataset.zk),z=d.r.z||d.fb;st.names=z.names.slice();st.lim=z.lim.slice()}st.sel=el.value;zView(fs)}return}
-  if(el.classList.contains("zref")&&ZE){const fs=el.closest("[data-zk]"),z=ZE.st[fs.dataset.zk];if(z&&z.refs)z.refs[+el.dataset.i]=el.value;return}
+  if(ZE&&el.closest&&el.closest("[data-zk]")){const fs=el.closest("[data-zk]"),st=ZE.st[fs.dataset.zk];
+    if(st&&el.type==="radio"&&el.name.startsWith("zm-"))return zSetMode(fs,el.value);
+    if(st&&el.classList.contains("zunit"))return zSetUnit(fs,el.value);
+    if(st&&el.classList.contains("zbase")){const v=el.value;el.value="";if(v)zLoad(fs,v);return}}
+  if(el.classList.contains("zref")&&ZE){const fs=el.closest("[data-zk]"),z=ZE.st[fs.dataset.zk];if(z&&z.refs){z.refs[+el.dataset.i]=el.value;if(ZE.aid)zView(fs)}return}
   if(el.id==="hwin"){HWIN=+el.value;try{localStorage.setItem("hf.hwin",String(HWIN))}catch(e){}$("#grid").classList.toggle("nohist",!HWIN);return drawLive()}
   if(["hA","hS","hT"].includes(el.id))return drawHist();
   if(el.id==="imp")return importFile(el);
@@ -1532,8 +1591,8 @@ $("#fsp").addEventListener("submit",async e=>{
 });
 D.addEventListener("input",e=>{
   const el=e.target,fs=el.closest("[data-zk]");if(!fs||!ZE)return;const z=ZE.st[fs.dataset.zk];if(!z)return;const i=+el.dataset.i;
-  if(el.classList.contains("zn"))z.names[i]=el.value;else if(el.classList.contains("zb")){z.lim[i]=Math.round(+el.value);zFrom(fs)}
-  else if(el.classList.contains("tv")&&z.thr){z.thr[el.dataset.k]=el.value;if(z.sel!=="own")zView(fs)}
+  if(el.classList.contains("zn"))z.names[i]=el.value;else if(el.classList.contains("zb")){z.lim[i]=Math.round(+el.value);if(ZE.aid&&z.thr)zView(fs);else zFrom(fs)}
+  else if(el.classList.contains("tv")&&z.thr){z.thr[el.dataset.k]=el.value;zView(fs)}
 });
 /* Installation als App (PWA) */
 let instEv=null;
